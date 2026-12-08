@@ -55,7 +55,6 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0c0e16;
-    --surface:#15182403;
     --surface:#151824;
     --surface-2:#1b1f2e;
     --surface-3:#232838;
@@ -139,16 +138,13 @@ button{font-family:inherit;}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px;}
 svg{display:block;}
 
-/* scrollbar */
 ::-webkit-scrollbar{width:10px;height:10px;}
 ::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:8px;}
 ::-webkit-scrollbar-track{background:transparent;}
 
-/* ======================= Layout shells ======================= */
 #root{height:100%;}
 .hidden{display:none !important;}
 
-/* ---- Auth screen ---- */
 .auth-wrap{
   min-height:100%;
   display:flex;align-items:center;justify-content:center;
@@ -170,8 +166,7 @@ svg{display:block;}
 .auth-art{
   position:relative;
   padding:40px 36px;
-  background:
-    linear-gradient(160deg, var(--accent) 0%, var(--accent-dim) 100%);
+  background:linear-gradient(160deg, var(--accent) 0%, var(--accent-dim) 100%);
   color:#fff1ec;
   display:flex;flex-direction:column;justify-content:space-between;
   min-height:420px;
@@ -181,11 +176,7 @@ svg{display:block;}
 .auth-art h1{font-size:clamp(32px,5vw,44px);line-height:1.02;margin:18px 0 10px;color:#fff;}
 .auth-art p{margin:0;font-size:15px;line-height:1.55;color:#ffe9e2;max-width:36ch;}
 .auth-houses{display:flex;gap:8px;margin-top:28px;flex-wrap:wrap;}
-.auth-houses span{
-  font-size:12px;font-weight:700;letter-spacing:.3px;
-  padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);
-  backdrop-filter:blur(2px);
-}
+.auth-houses span{font-size:12px;font-weight:700;letter-spacing:.3px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(2px);}
 .auth-track{position:absolute;right:-10px;bottom:-10px;opacity:.5;width:160px;height:160px;}
 .auth-form-side{padding:40px 36px;display:flex;flex-direction:column;justify-content:center;gap:18px;}
 .auth-tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:10px;}
@@ -194,11 +185,7 @@ svg{display:block;}
 .auth-form{display:flex;flex-direction:column;gap:14px;}
 .auth-hint{font-size:12.5px;color:var(--text-faint);line-height:1.5;}
 .auth-switch-note{font-size:13px;color:var(--text-dim);text-align:center;}
-.uid-box{
-  display:flex;align-items:center;gap:8px;
-  background:var(--surface-2);border:1px dashed var(--border);
-  border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;
-}
+.uid-box{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px dashed var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;}
 .uid-box code{flex:1;overflow:auto;white-space:nowrap;color:var(--text);font-weight:600;}
 
 @media (max-width:760px){
@@ -206,58 +193,32 @@ svg{display:block;}
   .auth-art{min-height:220px;}
 }
 
-/* ---- App shell ---- */
 #app{display:grid;grid-template-columns:252px 1fr;min-height:100%;}
-.sidebar{
-  background:var(--surface);
-  border-right:1px solid var(--border);
-  display:flex;flex-direction:column;
-  padding:18px 14px;
-  gap:4px;
-  position:sticky;top:0;height:100vh;
-}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:4px;position:sticky;top:0;height:100vh;}
 .sb-brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px;}
 .sb-brand svg{width:30px;height:30px;color:var(--accent);flex:none;}
 .sb-brand .t1{font-family:var(--font-display);font-weight:800;font-size:19px;line-height:1;}
 .sb-brand .t2{font-size:11px;color:var(--text-faint);font-weight:600;letter-spacing:.4px;text-transform:uppercase;}
 .nav-group-label{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-faint);padding:14px 10px 6px;}
-.nav-item{
-  display:flex;align-items:center;gap:11px;
-  padding:10px 12px;border-radius:10px;
-  color:var(--text-dim);font-weight:600;font-size:14px;
-  cursor:pointer;border:1px solid transparent;
-  background:transparent;
-}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--text-dim);font-weight:600;font-size:14px;cursor:pointer;border:1px solid transparent;background:transparent;}
 .nav-item svg{width:18px;height:18px;flex:none;}
 .nav-item:hover{background:var(--surface-2);color:var(--text);}
 .nav-item.active{background:var(--accent-soft);color:var(--accent-dim);border-color:transparent;}
 :root[data-theme="dark"] .nav-item.active, :root:not([data-theme="light"]) .nav-item.active{color:var(--accent);}
 .sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border);}
 .me-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;}
-.avatar{
-  width:36px;height:36px;border-radius:50%;flex:none;
-  background:var(--surface-2);display:flex;align-items:center;justify-content:center;
-  font-weight:800;font-size:14px;color:var(--text-dim);
-}
+.avatar{width:36px;height:36px;border-radius:50%;flex:none;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--text-dim);}
 .me-meta{min-width:0;}
 .me-meta .name{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .me-meta .role{font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:5px;}
 .icon-btn-row{display:flex;gap:6px;}
-.icon-btn{
-  width:34px;height:34px;border-radius:9px;border:1px solid var(--border);
-  background:var(--surface);color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;
-}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .icon-btn:hover{background:var(--surface-2);color:var(--text);}
+.icon-btn:disabled{opacity:.4;cursor:not-allowed;}
 .icon-btn svg{width:16px;height:16px;}
 
 .main{min-width:0;display:flex;flex-direction:column;}
-.topbar{
-  position:sticky;top:0;z-index:5;
-  display:flex;align-items:center;gap:14px;
-  padding:14px 26px;background:color-mix(in srgb, var(--bg) 85%, transparent);
-  backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--border);
-}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:14px 26px;background:color-mix(in srgb, var(--bg) 85%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
 .hamburger{display:none;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);align-items:center;justify-content:center;cursor:pointer;}
 .hamburger svg{width:18px;height:18px;}
 .topbar h2{font-size:22px;}
@@ -266,19 +227,13 @@ svg{display:block;}
 .tab-pane{display:none;flex-direction:column;gap:18px;}
 .tab-pane.active{display:flex;}
 
-/* ---- generic components ---- */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);}
 .card-pad{padding:18px 20px;}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
 .section-head h3{font-size:18px;}
 .section-head .desc{font-size:13px;color:var(--text-faint);margin-top:2px;font-weight:500;}
 
-.btn{
-  display:inline-flex;align-items:center;gap:8px;justify-content:center;
-  padding:10px 16px;border-radius:10px;border:1px solid var(--border);
-  background:var(--surface);color:var(--text);font-weight:700;font-size:13.5px;
-  cursor:pointer;white-space:nowrap;
-}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;}
 .btn svg{width:16px;height:16px;}
 .btn:hover{background:var(--surface-2);}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
@@ -294,10 +249,7 @@ svg{display:block;}
 .field{display:flex;flex-direction:column;gap:6px;}
 .field label{font-size:12.5px;font-weight:700;color:var(--text-dim);}
 .field .req{color:var(--accent);}
-.input,.select,textarea.input{
-  width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);
-  background:var(--surface-2);color:var(--text);font-size:13.5px;font-family:inherit;
-}
+.input,.select,textarea.input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13.5px;font-family:inherit;}
 .input:focus,.select:focus,textarea.input:focus{outline:none;border-color:var(--accent);background:var(--surface);}
 .input[disabled],.select[disabled]{opacity:.6;cursor:not-allowed;}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
@@ -343,11 +295,7 @@ svg{display:block;}
 
 .table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
 table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px;}
-thead th{
-  text-align:left;padding:11px 14px;background:var(--surface-2);
-  font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-faint);
-  position:sticky;top:0;border-bottom:1px solid var(--border);
-}
+thead th{text-align:left;padding:11px 14px;background:var(--surface-2);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-faint);position:sticky;top:0;border-bottom:1px solid var(--border);}
 tbody td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
 tbody tr:last-child td{border-bottom:0;}
 tbody tr:hover{background:var(--surface-2);}
@@ -357,37 +305,22 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
 .empty-state svg{width:40px;height:40px;margin:0 auto 10px;opacity:.6;}
 .empty-state .t{font-weight:700;color:var(--text-dim);}
 
-.modal-overlay{
-  position:fixed;inset:0;background:rgba(10,12,20,.5);backdrop-filter:blur(2px);
-  display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;
-}
-.modal{
-  width:100%;max-width:560px;max-height:88vh;overflow:auto;
-  background:var(--surface);border-radius:18px;border:1px solid var(--border);
-  box-shadow:var(--shadow-lg);
-}
+.modal-overlay{position:fixed;inset:0;background:rgba(10,12,20,.5);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;}
+.modal{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--surface);border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-lg);}
 .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);}
 .modal-head h3{font-size:18px;}
 .modal-body{padding:20px;display:flex;flex-direction:column;gap:14px;}
 .modal-foot{padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
 
 .toast-stack{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:100;max-width:360px;}
-.toast{
-  display:flex;align-items:flex-start;gap:10px;
-  padding:12px 14px;border-radius:12px;background:var(--surface);
-  border:1px solid var(--border);box-shadow:var(--shadow-md);font-size:13px;font-weight:600;
-}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-md);font-size:13px;font-weight:600;}
 .toast svg{width:17px;height:17px;flex:none;margin-top:1px;}
 .toast.ok{border-color:var(--good-soft);} .toast.ok svg{color:var(--good);}
 .toast.err{border-color:var(--bad-soft);} .toast.err svg{color:var(--bad);}
 .toast.info svg{color:var(--sapphire);}
 
 .combobox{position:relative;}
-.combobox-list{
-  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;
-  max-height:220px;overflow:auto;background:var(--surface);border:1px solid var(--border);
-  border-radius:10px;box-shadow:var(--shadow-md);
-}
+.combobox-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;max-height:220px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);}
 .combobox-opt{padding:9px 12px;cursor:pointer;font-size:13px;}
 .combobox-opt:hover,.combobox-opt.hl{background:var(--surface-2);}
 .combobox-opt .s{display:block;font-size:11.5px;color:var(--text-faint);font-weight:600;margin-top:1px;}
@@ -406,12 +339,13 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
 .access-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 @media (max-width:900px){.access-grid{grid-template-columns:1fr;}}
 
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.pager .rng{font-size:12.5px;color:var(--text-faint);font-weight:600;}
+.pager .btns{display:flex;gap:6px;align-items:center;}
+
 @media (max-width:900px){
   #app{grid-template-columns:1fr;}
-  .sidebar{
-    position:fixed;left:0;top:0;bottom:0;width:260px;z-index:40;
-    transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow-lg);
-  }
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:40;transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow-lg);}
   .sidebar.open{transform:translateX(0);}
   .hamburger{display:flex;}
   .sb-scrim{position:fixed;inset:0;background:rgba(10,12,20,.4);z-index:35;}
@@ -421,7 +355,6 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
 <body>
 <div id="root">
 
-  <!-- ======================= AUTH SCREEN ======================= -->
   <div id="authScreen" class="auth-wrap hidden">
     <div class="auth-card">
       <div class="auth-art">
@@ -480,7 +413,6 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
     </div>
   </div>
 
-  <!-- ======================= NO ROLE SCREEN ======================= -->
   <div id="noRoleScreen" class="auth-wrap hidden">
     <div class="card" style="max-width:480px;width:100%;">
       <div class="card-pad" style="display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;">
@@ -496,7 +428,6 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
     </div>
   </div>
 
-  <!-- ======================= APP SHELL ======================= -->
   <div id="app" class="hidden">
     <div class="sb-scrim hidden" id="sbScrim"></div>
     <aside class="sidebar" id="sidebar">
@@ -547,7 +478,6 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
       </div>
       <div class="content" id="content">
 
-        <!-- DASHBOARD -->
         <section class="tab-pane" data-pane="dashboard">
           <div class="stat-row" id="statRow"></div>
           <div class="card card-pad">
@@ -562,7 +492,6 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
           </div>
         </section>
 
-        <!-- STUDENTS -->
         <section class="tab-pane" data-pane="students">
           <div class="card card-pad">
             <div class="section-head">
@@ -570,23 +499,31 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
               <button class="btn btn-primary" id="addStudentBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Add student</button>
             </div>
             <div class="toolbar" style="margin-top:14px;">
-              <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="studentSearch" placeholder="Search name, class, roll no…"/></div>
+              <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="studentSearch" placeholder="Search name, class, SR no…"/></div>
               <select class="select" id="studentHouseFilter" style="max-width:160px;"></select>
+              <select class="select" id="studentGenderFilter" style="max-width:140px;"><option value="">Any gender</option><option value="Boy">Boy</option><option value="Girl">Girl</option></select>
+              <select class="select" id="studentGradeFilter" style="max-width:130px;"></select>
             </div>
           </div>
           <div class="card">
             <div class="table-wrap" style="border:0;">
               <table><thead><tr><th>Name</th><th>Class</th><th>House</th><th>Gender</th><th>Roll</th><th></th></tr></thead><tbody id="studentsBody"></tbody></table>
             </div>
+            <div class="pager" id="studentsPager"></div>
           </div>
         </section>
 
-        <!-- GAMES -->
         <section class="tab-pane" data-pane="games">
           <div class="card card-pad">
             <div class="section-head">
               <div><h3>Games</h3><div class="desc">Every event is its own row: a category and gender combination is a distinct game.</div></div>
               <button class="btn btn-primary" id="addGameBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Add game</button>
+            </div>
+            <div class="toolbar" style="margin-top:14px;">
+              <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="gameSearch" placeholder="Search name or category…"/></div>
+              <select class="select" id="gameTypeFilter" style="max-width:150px;"><option value="">Any type</option><option value="Individual">Individual</option><option value="Team">Team</option></select>
+              <select class="select" id="gameGenderFilter" style="max-width:150px;"><option value="">Any gender</option><option value="Boys">Boys</option><option value="Girls">Girls</option><option value="Common">Common</option></select>
+              <select class="select" id="gameGradeFilter" style="max-width:130px;"></select>
             </div>
           </div>
           <div class="card">
@@ -596,7 +533,6 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
           </div>
         </section>
 
-        <!-- PARTICIPATIONS -->
         <section class="tab-pane" data-pane="participations">
           <div class="card card-pad">
             <div class="section-head">
@@ -611,16 +547,19 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
           <div class="card card-pad">
             <div class="toolbar">
               <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="partSearch" placeholder="Search student or game…"/></div>
+              <select class="select" id="partHouseFilter" style="max-width:150px;"></select>
+              <select class="select" id="partGameFilter" style="max-width:220px;"><option value="">Any game</option></select>
+              <select class="select" id="partTypeFilter" style="max-width:150px;"><option value="">Any type</option><option value="Individual">Individual</option><option value="Team">Team</option></select>
             </div>
           </div>
           <div class="card">
             <div class="table-wrap" style="border:0;">
               <table><thead><tr><th>Student</th><th>Grade</th><th>House</th><th>Game</th><th>Type</th><th>Recorded</th><th></th></tr></thead><tbody id="partsBody"></tbody></table>
             </div>
+            <div class="pager" id="partsPager"></div>
           </div>
         </section>
 
-        <!-- SETTINGS -->
         <section class="tab-pane" data-pane="settings">
           <div class="card card-pad">
             <div class="section-head"><h3>Participation limits</h3><div class="desc">Applies to every student across the whole meet.</div></div>
@@ -639,7 +578,6 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
           </div>
         </section>
 
-        <!-- ACCESS CONTROL -->
         <section class="tab-pane" data-pane="access">
           <div class="card card-pad">
             <div class="section-head"><h3>Grant access</h3><div class="desc">Ask the person to create an account from the sign-in screen first, then paste their ID here.</div></div>
@@ -681,8 +619,9 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
 const SUPABASE_URL = "https://osnrjfpajmiedijkyseu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_BwTM2Y3Yo6RfWMK9n6B9Iw_lmtkWcL_";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const PAGE_SIZE = 25;
+const GRADES = ['1','2','3','4','5','6','7','8','9','10','11','12'];
 
-/* ----------------------------- icons ----------------------------- */
 const ICONS = {
   dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="8" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.6"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.6"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.6"/></svg>',
   students:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" stroke-linecap="round"/><circle cx="17.5" cy="8.5" r="2.4"/><path d="M15.3 14.8c2.9.3 5.2 2.3 5.2 5.2" stroke-linecap="round"/></svg>',
@@ -700,10 +639,11 @@ const ICONS = {
   alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.1a1.5 1.5 0 0 0 1.3 2.25h16a1.5 1.5 0 0 0 1.3-2.25L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01" stroke-linecap="round"/></svg>',
   empty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M8 7V5h8v2" stroke-linecap="round"/></svg>',
+  chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 function icon(name){return ICONS[name]||'';}
 
-/* ----------------------------- helpers ----------------------------- */
 function esc(v){
   if(v===null||v===undefined) return '';
   return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -726,6 +666,10 @@ function initialsOf(str){
   if(!str) return '?';
   const parts=String(str).trim().split(/\s+/);
   return ((parts[0]||'')[0]||'').toUpperCase() + ((parts[1]||'')[0]||'').toUpperCase() || (str[0]||'?').toUpperCase();
+}
+function debounce(fn, ms){
+  let t=null;
+  return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms); };
 }
 function showToast(message, type){
   type = type || 'info';
@@ -758,15 +702,30 @@ function openModal({title, bodyHtml, footHtml, onMount}){
   document.addEventListener('keydown', escCloseHandler);
   if(onMount) onMount();
 }
+function renderPager(containerId, {page, pageSize, total, onPage}){
+  const el = document.getElementById(containerId);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const from = total===0 ? 0 : page*pageSize + 1;
+  const to = Math.min(total, (page+1)*pageSize);
+  el.innerHTML = `
+    <span class="rng num">${from}–${to} of ${total}</span>
+    <div class="btns">
+      <button class="icon-btn" id="${containerId}_prev" ${page<=0?'disabled':''}>${icon('chevL')}</button>
+      <span class="rng num">Page ${page+1} / ${totalPages}</span>
+      <button class="icon-btn" id="${containerId}_next" ${page>=totalPages-1?'disabled':''}>${icon('chevR')}</button>
+    </div>`;
+  const prevBtn = document.getElementById(containerId+'_prev');
+  const nextBtn = document.getElementById(containerId+'_next');
+  if(prevBtn) prevBtn.onclick = ()=>{ if(page>0) onPage(page-1); };
+  if(nextBtn) nextBtn.onclick = ()=>{ if(page<totalPages-1) onPage(page+1); };
+}
 
-/* ----------------------------- combobox ----------------------------- */
 function mountCombobox(containerId, {items, placeholder, onSelect, render, filterText}){
   const el = document.getElementById(containerId);
   el.classList.add('combobox');
   el.innerHTML = `<input class="input" id="${containerId}_input" placeholder="${esc(placeholder||'Search…')}" autocomplete="off"/><div class="combobox-list hidden" id="${containerId}_list"></div>`;
   const input = document.getElementById(containerId+'_input');
   const list = document.getElementById(containerId+'_list');
-  let selected = null;
   function draw(q){
     const qq=(q||'').toLowerCase();
     const matches = items.filter(it=> !qq || filterText(it).toLowerCase().includes(qq)).slice(0,60);
@@ -776,7 +735,6 @@ function mountCombobox(containerId, {items, placeholder, onSelect, render, filte
     list.querySelectorAll('.combobox-opt').forEach(opt=>{
       opt.addEventListener('click', ()=>{
         const it = items.find(x=>String(x.id)===opt.getAttribute('data-id'));
-        selected = it;
         input.value = filterText(it);
         list.classList.add('hidden');
         onSelect(it);
@@ -784,20 +742,54 @@ function mountCombobox(containerId, {items, placeholder, onSelect, render, filte
     });
   }
   input.addEventListener('focus', ()=>draw(input.value));
-  input.addEventListener('input', ()=>{ selected=null; onSelect(null); draw(input.value); });
+  input.addEventListener('input', ()=>{ onSelect(null); draw(input.value); });
   document.addEventListener('click',(e)=>{ if(!el.contains(e.target)) list.classList.add('hidden'); });
-  return { getSelected: ()=>selected };
 }
 
-/* ----------------------------- state ----------------------------- */
+/* Server-backed combobox: used where the underlying table can grow into
+   the thousands (students). Debounced; never caches the whole table. */
+function mountServerCombobox(containerId, {placeholder, minChars, fetcher, onSelect, render, filterText}){
+  const el = document.getElementById(containerId);
+  el.classList.add('combobox');
+  el.innerHTML = `<input class="input" id="${containerId}_input" placeholder="${esc(placeholder||'Search…')}" autocomplete="off"/><div class="combobox-list hidden" id="${containerId}_list"></div>`;
+  const input = document.getElementById(containerId+'_input');
+  const list = document.getElementById(containerId+'_list');
+  const run = debounce(async (q)=>{
+    if((q||'').trim().length < (minChars||2)){ list.innerHTML = `<div class="combobox-empty">Keep typing to search…</div>`; list.classList.remove('hidden'); return; }
+    list.innerHTML = `<div class="combobox-empty">Searching…</div>`; list.classList.remove('hidden');
+    const items = await fetcher(q.trim());
+    if(!items.length){ list.innerHTML = `<div class="combobox-empty">No matches.</div>`; return; }
+    list.innerHTML = items.map(it=>`<div class="combobox-opt" data-id="${esc(it.id)}">${render(it)}</div>`).join('');
+    list.querySelectorAll('.combobox-opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        const it = items.find(x=>String(x.id)===opt.getAttribute('data-id'));
+        input.value = filterText(it);
+        list.classList.add('hidden');
+        onSelect(it);
+      });
+    });
+  }, 300);
+  input.addEventListener('focus', ()=>run(input.value));
+  input.addEventListener('input', ()=>{ onSelect(null); run(input.value); });
+  document.addEventListener('click',(e)=>{ if(!el.contains(e.target)) list.classList.add('hidden'); });
+}
+
+/* ----------------------------- state -----------------------------
+   Students & participations are NEVER held as full in-memory arrays —
+   each view is one filtered/paginated page fetched on demand. Games is
+   a small lookup table (tens of rows: one per category/gender combo)
+   so it's cached once and filtered client-side. */
 const state = {
   session:null, userId:null,
   role:null, house:null, myName:'',
-  houses:[], students:[], games:[], participations:[], settings:null, admins:[], housemasters:[],
+  houses:[], games:[], settings:null, admins:[], housemasters:[],
+  studentsPage:{ rows:[], page:0, total:0, filters:{ q:'', house:'', gender:'', grade:'' } },
+  partsPage:{ rows:[], page:0, total:0, filters:{ q:'', house:'', gameId:'', type:'' } },
+  gameFilters:{ q:'', type:'', gender:'', grade:'' },
+  rosterCounts:{},
 };
 const HOUSE_NAMES = ['Ruby','Emerald','Sapphire','Topaz'];
 
-/* ----------------------------- theme ----------------------------- */
 function applyTheme(mode){
   const root = document.documentElement;
   if(mode==='light'||mode==='dark'){ root.setAttribute('data-theme',mode); }
@@ -817,7 +809,6 @@ function initTheme(){
   });
 }
 
-/* ----------------------------- auth flows ----------------------------- */
 document.getElementById('tabSignIn').onclick = ()=>{
   document.getElementById('tabSignIn').classList.add('active');
   document.getElementById('tabSignUp').classList.remove('active');
@@ -866,14 +857,12 @@ document.getElementById('copyUidBtn').onclick = async ()=>{
 };
 document.getElementById('refreshRoleBtn').onclick = ()=> boot();
 
-/* ----------------------------- screen switching ----------------------------- */
 function showScreen(name){
   document.getElementById('authScreen').classList.toggle('hidden', name!=='auth');
   document.getElementById('noRoleScreen').classList.toggle('hidden', name!=='norole');
   document.getElementById('app').classList.toggle('hidden', name!=='app');
 }
 
-/* ----------------------------- boot / role resolution ----------------------------- */
 async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
   state.session = session;
@@ -903,7 +892,6 @@ sb.auth.onAuthStateChange((_event, session)=>{
   boot();
 });
 
-/* ----------------------------- nav ----------------------------- */
 const NAV = [
   { tab:'dashboard', label:'Dashboard', sub:'How the houses stand right now.' },
   { tab:'students', label:'Students', sub:'Roster, grades and house records.' },
@@ -952,13 +940,13 @@ document.getElementById('sbScrim').onclick = ()=>{
   document.getElementById('sbScrim').classList.add('hidden');
 };
 
-/* ----------------------------- data loading ----------------------------- */
-async function loadAll(){
+/* ======================================================================
+   DATA LAYER
+====================================================================== */
+async function loadLookups(){
   const tasks = [
-    sb.from('houses').select('*').then(r=>({k:'houses',r})),
-    sb.from('students').select('*').order('name').then(r=>({k:'students',r})),
+    sb.from('houses').select('name').then(r=>({k:'houses',r})),
     sb.from('games').select('*').order('name').then(r=>({k:'games',r})),
-    sb.from('participations').select('*').order('created_at',{ascending:false}).then(r=>({k:'participations',r})),
     sb.from('app_settings').select('*').eq('id',true).maybeSingle().then(r=>({k:'settings',r})),
   ];
   if(state.role==='admin'){
@@ -972,10 +960,90 @@ async function loadAll(){
     else { state[k] = r.data || []; }
   }
 }
-function studentById(id){ return state.students.find(s=>String(s.id)===String(id)); }
 function gameById(id){ return state.games.find(g=>String(g.id)===String(id)); }
 
-/* ----------------------------- app shell init ----------------------------- */
+async function fetchStudentsPage(){
+  const f = state.studentsPage.filters;
+  let q = sb.from('students').select('id,name,class,house,gender,roll_number,sr_no,opted_subjects,father_name,mother_name,father_contact,address,grade,access_token', { count:'exact' });
+  if(state.role!=='admin') q = q.eq('house', state.house);
+  else if(f.house) q = q.eq('house', f.house);
+  if(f.gender) q = q.eq('gender', f.gender);
+  if(f.grade) q = q.eq('grade', f.grade);
+  if(f.q) q = q.or(`name.ilike.%${f.q}%,class.ilike.%${f.q}%,sr_no.ilike.%${f.q}%`);
+  const from = state.studentsPage.page * PAGE_SIZE, to = from + PAGE_SIZE - 1;
+  q = q.order('name').range(from, to);
+  const { data, error, count } = await q;
+  if(error){ showToast(errMsg(error),'error'); return; }
+  state.studentsPage.rows = data || [];
+  state.studentsPage.total = count || 0;
+}
+
+async function fetchParticipationsPage(){
+  const f = state.partsPage.filters;
+  let q = sb.from('participations').select(
+    'id,house,created_at,student_id,game_id,students(name,class,grade,gender),games(name,category_label,game_type,gender,counts_for_result)',
+    { count:'exact' }
+  );
+  if(state.role!=='admin') q = q.eq('house', state.house);
+  else if(f.house) q = q.eq('house', f.house);
+  if(f.gameId) q = q.eq('game_id', f.gameId);
+  if(f.type){
+    const idsOfType = state.games.filter(g=>g.game_type===f.type).map(g=>g.id);
+    q = q.in('game_id', idsOfType.length ? idsOfType : ['00000000-0000-0000-0000-000000000000']);
+  }
+  const from = state.partsPage.page * PAGE_SIZE, to = from + PAGE_SIZE - 1;
+  q = q.order('created_at', { ascending:false }).range(from, to);
+  const { data, error, count } = await q;
+  if(error){ showToast(errMsg(error),'error'); return; }
+  let rows = data || [];
+  if(f.q){
+    const qq = f.q.toLowerCase();
+    rows = rows.filter(p => (p.students?.name||'').toLowerCase().includes(qq) || (p.games?.name||'').toLowerCase().includes(qq));
+  }
+  state.partsPage.rows = rows;
+  state.partsPage.total = f.q ? rows.length : (count || 0);
+}
+
+async function fetchDashboardData(){
+  const houseEq = (q)=> state.role==='admin' ? q : q.eq('house', state.house);
+  const [studentsCount, gamesCount, partsCount, recent] = await Promise.all([
+    houseEq(sb.from('students').select('id', { count:'exact', head:true })),
+    sb.from('games').select('id', { count:'exact', head:true }),
+    houseEq(sb.from('participations').select('id', { count:'exact', head:true })),
+    houseEq(sb.from('participations').select('id,house,created_at,games(name,game_type),students(name)')).order('created_at',{ascending:false}).limit(10),
+  ]);
+  let houseBreakdown = {};
+  if(state.role==='admin'){
+    const rows = await Promise.all(HOUSE_NAMES.map(h=>
+      sb.from('students').select('id',{count:'exact',head:true}).eq('house',h).then(r=>[h, r.count||0])
+    ));
+    rows.forEach(([h,c])=> houseBreakdown[h]=c);
+  } else {
+    houseBreakdown[state.house] = studentsCount.count || 0;
+  }
+  return {
+    totalStudents: studentsCount.count || 0,
+    totalGames: gamesCount.count || 0,
+    totalParts: partsCount.count || 0,
+    recent: recent.data || [],
+    houseBreakdown,
+  };
+}
+
+async function fetchRosterCounts(){
+  const teamGameIds = state.games.filter(g=>g.game_type==='Team').map(g=>g.id);
+  state.rosterCounts = {};
+  if(!teamGameIds.length) return;
+  let q = sb.from('participations').select('game_id,house').in('game_id', teamGameIds);
+  if(state.role!=='admin') q = q.eq('house', state.house);
+  const { data, error } = await q;
+  if(error){ showToast(errMsg(error),'error'); return; }
+  (data||[]).forEach(row=>{
+    const key = `${row.game_id}|${row.house}`;
+    state.rosterCounts[key] = (state.rosterCounts[key]||0) + 1;
+  });
+}
+
 async function initAppShell(){
   initTheme();
   document.getElementById('meAvatar').textContent = initialsOf(state.myName || 'Me');
@@ -985,95 +1053,83 @@ async function initAppShell(){
     : `Housemaster · <span class="pill ${housePillClass(state.house)}" style="padding:1px 7px;">${esc(state.house)}</span>`;
 
   buildNav();
-  document.getElementById('content').innerHTML = document.getElementById('content').innerHTML; // no-op safe
-  document.getElementById('dashRefresh').onclick = async ()=>{ await loadAll(); renderDashboard(); showToast('Refreshed','success'); };
+  document.getElementById('dashRefresh').onclick = async ()=>{ await renderDashboard(); showToast('Refreshed','success'); };
 
-  await loadAll();
+  await loadLookups();
+  populateGradeSelects();
   switchTab('dashboard');
-  wireStaticHandlers();
+}
+function populateGradeSelects(){
+  const opt = `<option value="">Any grade</option>` + GRADES.map(g=>`<option value="${g}">Grade ${g}</option>`).join('');
+  ['studentGradeFilter','gameGradeFilter'].forEach(id=>{ document.getElementById(id).innerHTML = opt; });
 }
 
-/* ----------------------------- DASHBOARD ----------------------------- */
-function renderDashboard(){
-  const totalStudents = state.students.length;
-  const totalGames = state.games.length;
-  const totalParts = state.participations.length;
-  const counting = state.games.filter(g=>g.counts_for_result).length;
-
+async function renderDashboard(){
+  const d = await fetchDashboardData();
   document.getElementById('statRow').innerHTML = `
-    <div class="card stat-tile"><div class="lbl">Students</div><div class="val num">${totalStudents}</div><div class="sub">${state.role==='admin'?'across all houses':'in '+esc(state.house)}</div></div>
-    <div class="card stat-tile"><div class="lbl">Games</div><div class="val num">${totalGames}</div><div class="sub">${counting} count toward result</div></div>
-    <div class="card stat-tile"><div class="lbl">Participations</div><div class="val num">${totalParts}</div><div class="sub">records logged</div></div>
+    <div class="card stat-tile"><div class="lbl">Students</div><div class="val num">${d.totalStudents}</div><div class="sub">${state.role==='admin'?'across all houses':'in '+esc(state.house)}</div></div>
+    <div class="card stat-tile"><div class="lbl">Games</div><div class="val num">${d.totalGames}</div><div class="sub">${state.games.filter(g=>g.counts_for_result).length} count toward result</div></div>
+    <div class="card stat-tile"><div class="lbl">Participations</div><div class="val num">${d.totalParts}</div><div class="sub">records logged</div></div>
     <div class="card stat-tile"><div class="lbl">Limits</div><div class="val num" style="font-size:20px;">${state.settings?state.settings.max_team_games:'—'} / ${state.settings?state.settings.max_individual_games:'—'}</div><div class="sub">team / individual per student</div></div>
   `;
-
-  const byHouse = {};
-  HOUSE_NAMES.forEach(h=>byHouse[h]=0);
-  state.students.forEach(s=>{ if(s.house && byHouse.hasOwnProperty(s.house)) byHouse[s.house]++; });
-  const max = Math.max(1, ...Object.values(byHouse));
-  document.getElementById('houseBars').innerHTML = HOUSE_NAMES
-    .filter(h => state.role==='admin' || h===state.house)
-    .map(h=>`
+  const max = Math.max(1, ...Object.values(d.houseBreakdown));
+  document.getElementById('houseBars').innerHTML = Object.keys(d.houseBreakdown).map(h=>`
       <div class="bar-row">
         <span class="pill ${housePillClass(h)}">${h}</span>
-        <div class="track"><div class="fill" style="width:${(byHouse[h]/max*100).toFixed(0)}%;background:${houseBarColor(h)};"></div></div>
-        <span class="n num">${byHouse[h]}</span>
+        <div class="track"><div class="fill" style="width:${(d.houseBreakdown[h]/max*100).toFixed(0)}%;background:${houseBarColor(h)};"></div></div>
+        <span class="n num">${d.houseBreakdown[h]}</span>
       </div>`).join('');
-
-  const recent = state.participations.slice(0,10);
-  document.getElementById('recentPartBody').innerHTML = recent.length ? recent.map(p=>{
-    const s = studentById(p.student_id), g = gameById(p.game_id);
-    return `<tr>
-      <td>${esc(s?s.name:'—')}</td>
+  document.getElementById('recentPartBody').innerHTML = d.recent.length ? d.recent.map(p=>`<tr>
+      <td>${esc(p.students?.name||'—')}</td>
       <td><span class="pill ${housePillClass(p.house)}">${esc(p.house)}</span></td>
-      <td>${esc(g?g.name:'—')}</td>
-      <td><span class="chip">${esc(g?g.game_type:'—')}</span></td>
+      <td>${esc(p.games?.name||'—')}</td>
+      <td><span class="chip">${esc(p.games?.game_type||'—')}</span></td>
       <td class="cell-sub">${fmtDate(p.created_at)}</td>
-    </tr>`;
-  }).join('') : `<tr><td colspan="5"><div class="empty-state">${icon('empty')}<div class="t">No participations yet</div></div></td></tr>`;
+    </tr>`).join('') : `<tr><td colspan="5"><div class="empty-state">${icon('empty')}<div class="t">No participations yet</div></div></td></tr>`;
 }
 
-/* ----------------------------- STUDENTS ----------------------------- */
-function renderStudents(){
+async function renderStudents(){
   const filterSel = document.getElementById('studentHouseFilter');
   if(state.role==='admin'){
-    filterSel.innerHTML = `<option value="">All houses</option>` + HOUSE_NAMES.map(h=>`<option value="${h}">${h}</option>`).join('');
+    filterSel.innerHTML = `<option value="">All houses</option>` + HOUSE_NAMES.map(h=>`<option value="${h}" ${state.studentsPage.filters.house===h?'selected':''}>${h}</option>`).join('');
     filterSel.classList.remove('hidden');
   } else {
     filterSel.classList.add('hidden');
   }
+  await drawStudentsTable();
+}
+async function drawStudentsTable(){
+  document.getElementById('studentsBody').innerHTML = `<tr><td colspan="6"><div class="loader"><div class="spin"></div></div></td></tr>`;
+  await fetchStudentsPage();
+  const rows = state.studentsPage.rows;
   document.getElementById('studentsDesc').textContent = state.role==='admin'
-    ? `${state.students.length} students across all houses.`
-    : `${state.students.length} students in ${state.house}.`;
-  drawStudentsTable();
-}
-function drawStudentsTable(){
-  const q = (document.getElementById('studentSearch').value||'').toLowerCase();
-  const houseFilter = document.getElementById('studentHouseFilter').value;
-  let rows = state.students.filter(s=>{
-    if(houseFilter && s.house!==houseFilter) return false;
-    if(!q) return true;
-    return [s.name,s.class,s.roll_number,s.sr_no].some(v=>String(v||'').toLowerCase().includes(q));
-  });
+    ? `${state.studentsPage.total} students match these filters.`
+    : `${state.studentsPage.total} students in ${state.house}.`;
   const body = document.getElementById('studentsBody');
-  if(!rows.length){ body.innerHTML = `<tr><td colspan="6"><div class="empty-state">${icon('empty')}<div class="t">No students found</div></div></td></tr>`; return; }
-  body.innerHTML = rows.map(s=>`
-    <tr>
-      <td><b>${esc(s.name)}</b><div class="cell-sub">Grade ${esc(gradeOf(s.class))}</div></td>
-      <td>${esc(s.class)}</td>
-      <td>${s.house?`<span class="pill ${housePillClass(s.house)}">${esc(s.house)}</span>`:'<span class="pill pill-neutral">—</span>'}</td>
-      <td>${esc(s.gender||'—')}</td>
-      <td class="num">${esc(s.roll_number??'—')}</td>
-      <td class="actions">
-        <button class="icon-btn" data-edit-student="${s.id}">${icon('edit')}</button>
-        <button class="icon-btn" data-del-student="${s.id}">${icon('trash')}</button>
-      </td>
-    </tr>`).join('');
-  body.querySelectorAll('[data-edit-student]').forEach(b=>b.onclick=()=>openStudentModal(studentById(b.getAttribute('data-edit-student'))));
-  body.querySelectorAll('[data-del-student]').forEach(b=>b.onclick=()=>confirmDeleteStudent(b.getAttribute('data-del-student')));
+  if(!rows.length){ body.innerHTML = `<tr><td colspan="6"><div class="empty-state">${icon('empty')}<div class="t">No students found</div></div></td></tr>`; }
+  else {
+    body.innerHTML = rows.map(s=>`
+      <tr>
+        <td><b>${esc(s.name)}</b><div class="cell-sub">Grade ${esc(s.grade)}</div></td>
+        <td>${esc(s.class)}</td>
+        <td>${s.house?`<span class="pill ${housePillClass(s.house)}">${esc(s.house)}</span>`:'<span class="pill pill-neutral">—</span>'}</td>
+        <td>${esc(s.gender||'—')}</td>
+        <td class="num">${esc(s.roll_number??'—')}</td>
+        <td class="actions">
+          <button class="icon-btn" data-edit-student="${s.id}">${icon('edit')}</button>
+          <button class="icon-btn" data-del-student="${s.id}">${icon('trash')}</button>
+        </td>
+      </tr>`).join('');
+    body.querySelectorAll('[data-edit-student]').forEach(b=>b.onclick=()=>openStudentModal(rows.find(s=>String(s.id)===b.getAttribute('data-edit-student'))));
+    body.querySelectorAll('[data-del-student]').forEach(b=>b.onclick=()=>confirmDeleteStudent(b.getAttribute('data-del-student')));
+  }
+  renderPager('studentsPager', { page: state.studentsPage.page, pageSize: PAGE_SIZE, total: state.studentsPage.total, onPage: async (p)=>{ state.studentsPage.page=p; await drawStudentsTable(); } });
 }
-document.getElementById('studentSearch').addEventListener('input', drawStudentsTable);
-document.getElementById('studentHouseFilter').addEventListener('change', drawStudentsTable);
+const onStudentSearch = debounce(async ()=>{ state.studentsPage.filters.q = document.getElementById('studentSearch').value.trim(); state.studentsPage.page=0; await drawStudentsTable(); }, 350);
+document.getElementById('studentSearch').addEventListener('input', onStudentSearch);
+document.getElementById('studentHouseFilter').addEventListener('change', async (e)=>{ state.studentsPage.filters.house = e.target.value; state.studentsPage.page=0; await drawStudentsTable(); });
+document.getElementById('studentGenderFilter').addEventListener('change', async (e)=>{ state.studentsPage.filters.gender = e.target.value; state.studentsPage.page=0; await drawStudentsTable(); });
+document.getElementById('studentGradeFilter').addEventListener('change', async (e)=>{ state.studentsPage.filters.grade = e.target.value; state.studentsPage.page=0; await drawStudentsTable(); });
 document.getElementById('addStudentBtn').onclick = ()=> openStudentModal(null);
 
 function openStudentModal(student){
@@ -1123,13 +1179,13 @@ function openStudentModal(student){
         if(error){ showToast(errMsg(error),'error'); return; }
         showToast(isEdit?'Student updated':'Student added','success');
         closeModal();
-        await loadAll(); renderStudents();
+        await drawStudentsTable();
       };
     }
   });
 }
 function confirmDeleteStudent(id){
-  const s = studentById(id);
+  const s = state.studentsPage.rows.find(r=>String(r.id)===String(id));
   openModal({
     title:'Remove student?',
     bodyHtml:`<p>This permanently removes <b>${esc(s?.name)}</b> and every participation record attached to them.</p>`,
@@ -1140,18 +1196,32 @@ function confirmDeleteStudent(id){
         const { error } = await sb.from('students').delete().eq('id', id);
         if(error){ showToast(errMsg(error),'error'); return; }
         showToast('Student removed','success');
-        closeModal(); await loadAll(); renderStudents();
+        closeModal(); await drawStudentsTable();
       };
     }
   });
 }
 
-/* ----------------------------- GAMES ----------------------------- */
 function renderGames(){
   document.getElementById('addGameBtn').classList.toggle('hidden', state.role!=='admin');
+  drawGamesTable();
+}
+function gamesFiltered(){
+  const f = state.gameFilters;
+  const qq = f.q.toLowerCase();
+  return state.games.filter(g=>{
+    if(f.type && g.game_type!==f.type) return false;
+    if(f.gender && g.gender!==f.gender) return false;
+    if(f.grade && !(g.eligible_grades||[]).includes(f.grade)) return false;
+    if(qq && !`${g.name} ${g.category_label}`.toLowerCase().includes(qq)) return false;
+    return true;
+  });
+}
+function drawGamesTable(){
+  const games = gamesFiltered();
   const body = document.getElementById('gamesBody');
-  if(!state.games.length){ body.innerHTML = `<tr><td colspan="8"><div class="empty-state">${icon('empty')}<div class="t">No games yet</div></div></td></tr>`; return; }
-  body.innerHTML = state.games.map(g=>`
+  if(!games.length){ body.innerHTML = `<tr><td colspan="8"><div class="empty-state">${icon('empty')}<div class="t">No games match these filters</div></div></td></tr>`; return; }
+  body.innerHTML = games.map(g=>`
     <tr>
       <td><b>${esc(g.name)}</b></td>
       <td>${esc(g.category_label)}</td>
@@ -1167,6 +1237,10 @@ function renderGames(){
   body.querySelectorAll('[data-edit-game]').forEach(b=>b.onclick=()=>openGameModal(gameById(b.getAttribute('data-edit-game'))));
   body.querySelectorAll('[data-del-game]').forEach(b=>b.onclick=()=>confirmDeleteGame(b.getAttribute('data-del-game')));
 }
+document.getElementById('gameSearch').addEventListener('input', debounce((e)=>{ state.gameFilters.q=e.target.value.trim(); drawGamesTable(); },250));
+document.getElementById('gameTypeFilter').addEventListener('change', e=>{ state.gameFilters.type=e.target.value; drawGamesTable(); });
+document.getElementById('gameGenderFilter').addEventListener('change', e=>{ state.gameFilters.gender=e.target.value; drawGamesTable(); });
+document.getElementById('gameGradeFilter').addEventListener('change', e=>{ state.gameFilters.grade=e.target.value; drawGamesTable(); });
 document.getElementById('addGameBtn').onclick = ()=> openGameModal(null);
 
 function openGameModal(game){
@@ -1213,7 +1287,10 @@ function openGameModal(game){
         btn.disabled=false; btn.textContent=isEdit?'Save changes':'Add game';
         if(error){ showToast(errMsg(error),'error'); return; }
         showToast(isEdit?'Game updated':'Game added','success');
-        closeModal(); await loadAll(); renderGames();
+        closeModal();
+        const { data } = await sb.from('games').select('*').order('name');
+        state.games = data || [];
+        drawGamesTable();
       };
     }
   });
@@ -1230,19 +1307,27 @@ function confirmDeleteGame(id){
         const { error } = await sb.from('games').delete().eq('id', id);
         if(error){ showToast(errMsg(error),'error'); return; }
         showToast('Game removed','success');
-        closeModal(); await loadAll(); renderGames();
+        closeModal();
+        const { data } = await sb.from('games').select('*').order('name');
+        state.games = data || [];
+        drawGamesTable();
       };
     }
   });
 }
 
-/* ----------------------------- PARTICIPATIONS ----------------------------- */
-function renderParticipations(){
-  document.getElementById('partsDesc').textContent = state.role==='admin'
-    ? `${state.participations.length} records across all houses.`
-    : `${state.participations.length} records for ${state.house}.`;
+async function renderParticipations(){
+  const houseSel = document.getElementById('partHouseFilter');
+  if(state.role==='admin'){
+    houseSel.innerHTML = `<option value="">Any house</option>` + HOUSE_NAMES.map(h=>`<option value="${h}">${h}</option>`).join('');
+    houseSel.classList.remove('hidden');
+  } else { houseSel.classList.add('hidden'); }
+  const gameSel = document.getElementById('partGameFilter');
+  gameSel.innerHTML = `<option value="">Any game</option>` + state.games.map(g=>`<option value="${g.id}">${esc(g.name)} · ${esc(g.category_label)}</option>`).join('');
+
+  await fetchRosterCounts();
   drawRosterGrid();
-  drawPartsTable();
+  await drawPartsTable();
 }
 function drawRosterGrid(){
   const teamGames = state.games.filter(g=>g.game_type==='Team');
@@ -1250,8 +1335,7 @@ function drawRosterGrid(){
   const cards = [];
   teamGames.forEach(g=>{
     houses.forEach(h=>{
-      const count = state.participations.filter(p=>p.game_id===g.id && p.house===h).length;
-      if(count===0 && state.role==='admin'){ /* still show, so admins see empty teams too */ }
+      const count = state.rosterCounts[`${g.id}|${h}`] || 0;
       const pct = Math.min(100, (count/(g.team_size||1))*100);
       cards.push(`<div class="roster-card">
         <div class="top"><span>${esc(g.name)} <span class="cell-sub">· ${esc(h)}</span></span><span class="num">${count}/${g.team_size}</span></div>
@@ -1261,30 +1345,34 @@ function drawRosterGrid(){
   });
   document.getElementById('rosterGrid').innerHTML = cards.length ? cards.join('') : `<p class="cell-sub">No team games yet.</p>`;
 }
-function drawPartsTable(){
-  const q = (document.getElementById('partSearch').value||'').toLowerCase();
-  let rows = state.participations.filter(p=>{
-    if(!q) return true;
-    const s=studentById(p.student_id), g=gameById(p.game_id);
-    return [s?.name,g?.name].some(v=>String(v||'').toLowerCase().includes(q));
-  });
+async function drawPartsTable(){
+  document.getElementById('partsBody').innerHTML = `<tr><td colspan="7"><div class="loader"><div class="spin"></div></div></td></tr>`;
+  await fetchParticipationsPage();
+  const rows = state.partsPage.rows;
+  document.getElementById('partsDesc').textContent = state.role==='admin'
+    ? `${state.partsPage.total} records match these filters.`
+    : `${state.partsPage.total} records for ${state.house}.`;
   const body = document.getElementById('partsBody');
-  if(!rows.length){ body.innerHTML = `<tr><td colspan="7"><div class="empty-state">${icon('empty')}<div class="t">No participations found</div></div></td></tr>`; return; }
-  body.innerHTML = rows.map(p=>{
-    const s = studentById(p.student_id), g = gameById(p.game_id);
-    return `<tr>
-      <td><b>${esc(s?s.name:'Unknown')}</b></td>
-      <td>${esc(s?gradeOf(s.class):'—')}</td>
+  if(!rows.length){ body.innerHTML = `<tr><td colspan="7"><div class="empty-state">${icon('empty')}<div class="t">No participations found</div></div></td></tr>`; }
+  else {
+    body.innerHTML = rows.map(p=>`<tr>
+      <td><b>${esc(p.students?.name||'Unknown')}</b></td>
+      <td>${esc(p.students?.grade||'—')}</td>
       <td><span class="pill ${housePillClass(p.house)}">${esc(p.house)}</span></td>
-      <td>${esc(g?g.name:'Unknown')}<div class="cell-sub">${esc(g?g.category_label:'')}</div></td>
-      <td><span class="chip">${esc(g?g.game_type:'—')}</span></td>
+      <td>${esc(p.games?.name||'Unknown')}<div class="cell-sub">${esc(p.games?.category_label||'')}</div></td>
+      <td><span class="chip">${esc(p.games?.game_type||'—')}</span></td>
       <td class="cell-sub">${fmtDate(p.created_at)}</td>
       <td class="actions"><button class="icon-btn" data-del-part="${p.id}">${icon('trash')}</button></td>
-    </tr>`;
-  }).join('');
-  body.querySelectorAll('[data-del-part]').forEach(b=>b.onclick=()=>confirmDeletePart(b.getAttribute('data-del-part')));
+    </tr>`).join('');
+    body.querySelectorAll('[data-del-part]').forEach(b=>b.onclick=()=>confirmDeletePart(b.getAttribute('data-del-part')));
+  }
+  renderPager('partsPager', { page: state.partsPage.page, pageSize: PAGE_SIZE, total: state.partsPage.total, onPage: async (p)=>{ state.partsPage.page=p; await drawPartsTable(); } });
 }
-document.getElementById('partSearch').addEventListener('input', drawPartsTable);
+const onPartSearch = debounce(async ()=>{ state.partsPage.filters.q = document.getElementById('partSearch').value.trim(); state.partsPage.page=0; await drawPartsTable(); }, 350);
+document.getElementById('partSearch').addEventListener('input', onPartSearch);
+document.getElementById('partHouseFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.house=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
+document.getElementById('partGameFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.gameId=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
+document.getElementById('partTypeFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.type=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
 document.getElementById('addPartBtn').onclick = ()=> openPartModal();
 
 function openPartModal(){
@@ -1297,10 +1385,16 @@ function openPartModal(){
       <p class="auth-hint">Eligibility (grade, gender), house roster limits and per-student game caps are all checked automatically when you submit.</p>`,
     footHtml:`<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="saveBtn">Record</button>`,
     onMount:()=>{
-      mountCombobox('cb_student', {
-        items: state.students,
-        placeholder:'Search student by name…',
-        filterText: s=>`${s.name} ${s.class}`,
+      mountServerCombobox('cb_student', {
+        placeholder:'Type a student name…', minChars:2,
+        fetcher: async (q)=>{
+          let query = sb.from('students').select('id,name,class,house,gender').ilike('name', `%${q}%`).limit(20);
+          if(state.role!=='admin') query = query.eq('house', state.house);
+          const { data, error } = await query;
+          if(error){ showToast(errMsg(error),'error'); return []; }
+          return data || [];
+        },
+        filterText: s=>`${s.name} (${s.class})`,
         render: s=>`${esc(s.name)}<span class="s">${esc(s.class)} (Grade ${esc(gradeOf(s.class))}) · ${esc(s.house||'no house')} · ${esc(s.gender||'—')}</span>`,
         onSelect: s=> chosenStudent = s,
       });
@@ -1319,7 +1413,8 @@ function openPartModal(){
         btn.disabled=false; btn.textContent='Record';
         if(error){ showToast(errMsg(error),'error'); return; }
         showToast('Participation recorded','success');
-        closeModal(); await loadAll(); renderParticipations();
+        closeModal();
+        await renderParticipations();
       };
     }
   });
@@ -1335,13 +1430,12 @@ function confirmDeletePart(id){
         const { error } = await sb.from('participations').delete().eq('id', id);
         if(error){ showToast(errMsg(error),'error'); return; }
         showToast('Removed','success');
-        closeModal(); await loadAll(); renderParticipations();
+        closeModal(); await renderParticipations();
       };
     }
   });
 }
 
-/* ----------------------------- SETTINGS ----------------------------- */
 function renderSettings(){
   if(state.settings){
     document.getElementById('setMaxTeam').value = state.settings.max_team_games;
@@ -1357,11 +1451,11 @@ document.getElementById('saveSettingsBtn').onclick = async ()=>{
   const { error } = await sb.from('app_settings').update(payload).eq('id', true);
   btn.disabled=false; btn.textContent='Save limits';
   if(error){ showToast(errMsg(error),'error'); return; }
+  const { data } = await sb.from('app_settings').select('*').eq('id',true).maybeSingle();
+  state.settings = data;
   showToast('Limits updated','success');
-  await loadAll(); renderDashboard();
 };
 
-/* ----------------------------- ACCESS CONTROL ----------------------------- */
 function renderAccess(){
   const roleSel = document.getElementById('grantRole');
   const houseWrap = document.getElementById('grantHouseWrap');
@@ -1396,7 +1490,10 @@ function confirmRevoke(table, userId){
         const { error } = await sb.from(table).delete().eq('user_id', userId);
         if(error){ showToast(errMsg(error),'error'); return; }
         showToast('Access revoked','success');
-        closeModal(); await loadAll(); renderAccess();
+        closeModal();
+        const { data } = await sb.from(table).select('*').order(table==='admins'?'name':'house');
+        state[table] = data || [];
+        renderAccess();
       };
     }
   });
@@ -1416,13 +1513,12 @@ document.getElementById('grantBtn').onclick = async ()=>{
   if(error){ showToast(errMsg(error),'error'); return; }
   showToast('Access granted','success');
   document.getElementById('grantUid').value=''; document.getElementById('grantName').value='';
-  await loadAll(); renderAccess();
+  const table = role==='admin'?'admins':'housemasters';
+  const { data } = await sb.from(table).select('*').order(table==='admins'?'name':'house');
+  state[table] = data || [];
+  renderAccess();
 };
 
-/* ----------------------------- misc wiring ----------------------------- */
-function wireStaticHandlers(){ /* reserved for future global listeners */ }
-
-/* ----------------------------- start ----------------------------- */
 boot();
 </script>
 </body>
