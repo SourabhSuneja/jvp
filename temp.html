@@ -2,318 +2,276 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Sound Lab — Grade 4 Digitronics Unit Plan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Bulk Upload</title>
+<meta name="claude:search" content="A tool to bulk-upload students from a CSV file into a Supabase students table. The user drags or picks a CSV with name, class, house and gender columns, sees a validated preview table, then clicks Insert to idempotently upsert every row (re-running the same file updates rather than duplicates). Looks like a clean card-based admin utility with a progress bar and a per-row result log. Also known as: student CSV importer, GSMS student uploader, bulk student insert tool.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-  :root{
-    --ink:#182B4A;
-    --paper:#FBF6EC;
-    --amber:#F2A93B;
-    --coral:#E85D4E;
-    --teal:#2F9C90;
-    --charcoal:#2B2B2E;
-    --line:#DDD3BE;
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#f0f1f4; --border:#e2e4e9;
+  --text:#1b1d23; --text-dim:#6b7280; --accent:#4f46e5; --accent-hover:#4338ca;
+  --ok:#16a34a; --ok-bg:#ecfdf3; --err:#dc2626; --err-bg:#fef2f2; --warn:#d97706; --warn-bg:#fffbeb;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15161b; --surface:#1e1f26; --surface-2:#262832; --border:#34363f;
+    --text:#edeef1; --text-dim:#9499a3; --accent:#818cf8; --accent-hover:#a5b4fc;
+    --ok:#4ade80; --ok-bg:#132019; --err:#f87171; --err-bg:#241515; --warn:#fbbf24; --warn-bg:#241d0e;
+    color-scheme: dark;
   }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  @page{ size:A4; margin:0; }
-  html,body{
-    background:#7c7c7c;
-    font-family:'Inter',sans-serif;
-    color:var(--charcoal);
-  }
-  .page{
-    width:210mm;
-    min-height:297mm;
-    margin:8mm auto;
-    background:var(--paper);
-    position:relative;
-    overflow:hidden;
-    padding:11mm 13mm 9mm 13mm;
-    box-shadow:0 4px 24px rgba(0,0,0,.25);
-  }
-  /* ---------- HEADER ---------- */
-  header{
-    background:var(--ink);
-    border-radius:10px;
-    padding:8mm 9mm;
-    color:var(--paper);
-    position:relative;
-    overflow:hidden;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:6mm;
-  }
-  .wave-bg{
-    position:absolute; inset:0; opacity:.16;
-    display:flex; align-items:center; gap:3px; padding:0 6mm;
-  }
-  .wave-bg span{
-    display:block; width:3px; background:var(--amber); border-radius:2px;
-  }
-  .head-left{ position:relative; z-index:2; }
-  .eyebrow{
-    font-family:'JetBrains Mono',monospace;
-    font-size:9.5px; letter-spacing:2.5px; color:var(--amber);
-    text-transform:uppercase; font-weight:700;
-  }
-  h1{
-    font-family:'Fredoka',sans-serif;
-    font-size:29px; font-weight:600; line-height:1.15; margin:2px 0 3px;
-  }
-  header p.sub{ font-size:12.5px; color:#CBD5E6; font-weight:500;}
-  .badge-col{ position:relative; z-index:2; text-align:right; }
-  .grade-badge{
-    background:var(--amber); color:var(--ink); font-family:'Fredoka',sans-serif;
-    font-weight:600; font-size:13px; padding:6px 14px; border-radius:30px;
-    display:inline-block; margin-bottom:6px;
-  }
-  .badge-col .meta{ font-size:10px; color:#AEBBD4; font-family:'JetBrains Mono',monospace;}
-
-  /* ---------- GOALS ---------- */
-  .goals{
-    display:grid; grid-template-columns:repeat(4,1fr); gap:4mm; margin-bottom:6mm;
-  }
-  .goal-card{
-    background:#fff; border:1px solid var(--line); border-radius:8px;
-    padding:4mm 3.5mm; text-align:center;
-  }
-  .goal-card svg{ width:24px; height:24px; margin-bottom:3px; }
-  .goal-card .g-title{ font-family:'Fredoka',sans-serif; font-size:12.5px; font-weight:600; color:var(--ink); margin-bottom:1px;}
-  .goal-card .g-desc{ font-size:9.7px; color:#5b5b5f; line-height:1.3;}
-
-  section.block{ margin-bottom:6mm; }
-  .section-tag{
-    display:flex; align-items:center; gap:2.5mm; margin-bottom:3mm;
-  }
-  .section-tag .dot{ width:9px; height:9px; border-radius:50%; background:var(--coral); }
-  .section-tag h2{
-    font-family:'Fredoka',sans-serif; font-size:15px; color:var(--ink); font-weight:600;
-    letter-spacing:.3px;
-  }
-  .section-tag .rule{ flex:1; height:1px; background:var(--line); }
-
-  /* ---------- LESSON FLOW ---------- */
-  .flow{ display:flex; flex-direction:column; gap:2.3mm; }
-  .flow-row{
-    display:grid; grid-template-columns:9mm 1fr 22mm 9mm; align-items:center;
-    background:#fff; border:1px solid var(--line); border-radius:7px;
-    padding:2.8mm 4mm;
-  }
-  .flow-row.final{ background:#FFF3DE; border-color:var(--amber); }
-  .num{
-    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px; color:var(--teal);
-  }
-  .flow-row.final .num{ color:var(--coral); }
-  .flow-text .t-title{ font-family:'Fredoka',sans-serif; font-size:12.5px; font-weight:600; color:var(--ink);}
-  .flow-text .t-desc{ font-size:9.5px; color:#5b5b5f; }
-  .flow-time{
-    font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--charcoal);
-    text-align:center; background:var(--paper); border-radius:20px; padding:2px 0;
-  }
-  .flow-icon{ display:flex; justify-content:center; }
-  .flow-icon svg{ width:16px; height:16px; }
-
-  /* ---------- FINAL TASK PANEL ---------- */
-  .task-panel{
-    background:var(--ink); border-radius:10px; padding:6mm 8mm; color:var(--paper);
-    display:flex; gap:7mm; align-items:center; margin-bottom:6mm; position:relative; overflow:hidden;
-  }
-  .onair{
-    width:26mm; height:26mm; border-radius:50%; border:2.5px solid var(--coral);
-    display:flex; align-items:center; justify-content:center; flex-shrink:0;
-    position:relative;
-  }
-  .onair::before{
-    content:""; position:absolute; inset:-6px; border-radius:50%; border:1px dashed rgba(232,93,78,.5);
-  }
-  .onair span{
-    font-family:'Fredoka',sans-serif; font-weight:700; font-size:12.5px; color:var(--coral);
-    letter-spacing:1px;
-  }
-  .task-copy{ flex:1; }
-  .task-copy .tt{ font-family:'Fredoka',sans-serif; font-size:16px; font-weight:600; margin-bottom:1.5mm;}
-  .task-copy p{ font-size:10.5px; color:#D7DEEC; line-height:1.5; margin-bottom:2.5mm; }
-  .options{ display:flex; gap:4mm; }
-  .opt{
-    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25);
-    border-radius:6px; padding:2mm 3.5mm; font-size:9.7px; flex:1;
-  }
-  .opt b{ color:var(--amber); font-family:'Fredoka',sans-serif; font-size:10.5px; display:block; margin-bottom:1px;}
-
-  /* ---------- TWO COLUMN: CHECKLIST + MIC ---------- */
-  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:6mm; }
-  .checklist{ display:flex; flex-direction:column; gap:2mm; }
-  .check-item{ display:flex; align-items:flex-start; gap:2.5mm; font-size:10px; }
-  .check-item .box{
-    width:12px; height:12px; border:1.5px solid var(--teal); border-radius:3px; flex-shrink:0; margin-top:1px;
-  }
-  .mic-box{
-    background:#fff; border:1.5px solid var(--teal); border-radius:8px; padding:4mm 5mm;
-  }
-  .mic-box .mt{ font-family:'Fredoka',sans-serif; font-size:12px; color:var(--teal); font-weight:600; margin-bottom:2mm; display:flex; align-items:center; gap:2mm;}
-  .mic-specs{ list-style:none; display:flex; flex-direction:column; gap:1.6mm; }
-  .mic-specs li{ font-size:9.6px; display:flex; gap:2mm; align-items:flex-start; line-height:1.35;}
-  .mic-specs li::before{ content:"—"; color:var(--coral); font-weight:700; }
-  .mic-budget{
-    margin-top:2.5mm; background:var(--paper); border-radius:6px; padding:2mm 3mm;
-    font-family:'JetBrains Mono',monospace; font-size:10px; text-align:center; color:var(--ink); font-weight:700;
-  }
-
-  footer{
-    margin-top:auto; padding-top:4mm; border-top:1px solid var(--line);
-    display:flex; justify-content:space-between; font-size:9px; color:#8a8a8a;
-  }
-
-  @media print{
-    body{ background:none; }
-    .page{ margin:0; box-shadow:none; }
-  }
+}
+:root[data-theme="dark"]{
+  --bg:#15161b; --surface:#1e1f26; --surface-2:#262832; --border:#34363f;
+  --text:#edeef1; --text-dim:#9499a3; --accent:#818cf8; --accent-hover:#a5b4fc;
+  --ok:#4ade80; --ok-bg:#132019; --err:#f87171; --err-bg:#241515; --warn:#fbbf24; --warn-bg:#241d0e;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  min-height:100%;
+}
+.wrap{max-width:900px; margin:0 auto; padding:32px 20px 60px;}
+h1{font-size:1.5rem; margin:0 0 4px;}
+.sub{color:var(--text-dim); margin:0 0 24px; font-size:.95rem;}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:20px;}
+.drop{
+  border:2px dashed var(--border); border-radius:12px; padding:36px 20px; text-align:center;
+  cursor:pointer; transition:.15s; color:var(--text-dim);
+}
+.drop:hover, .drop.drag{border-color:var(--accent); background:var(--surface-2); color:var(--text);}
+.drop strong{color:var(--accent);}
+input[type=file]{display:none;}
+.filebar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; font-size:.9rem;}
+.filebar .name{color:var(--text); font-weight:600;}
+button{
+  font:inherit; border:none; border-radius:9px; padding:10px 18px; cursor:pointer;
+  background:var(--accent); color:#fff; font-weight:600; transition:.15s;
+}
+button:hover:not(:disabled){background:var(--accent-hover);}
+button:disabled{opacity:.45; cursor:not-allowed;}
+button.ghost{background:transparent; color:var(--text-dim); border:1px solid var(--border);}
+.stats{display:flex; gap:14px; flex-wrap:wrap; margin:16px 0;}
+.stat{flex:1; min-width:100px; background:var(--surface-2); border-radius:10px; padding:12px 14px;}
+.stat .n{font-size:1.4rem; font-weight:700;}
+.stat.ok .n{color:var(--ok);} .stat.err .n{color:var(--err);} .stat.warn .n{color:var(--warn);}
+.stat .l{font-size:.78rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.03em;}
+.tablewrap{overflow-x:auto; border:1px solid var(--border); border-radius:10px; max-height:360px; overflow-y:auto;}
+table{width:100%; border-collapse:collapse; font-size:.85rem; white-space:nowrap;}
+th,td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--border);}
+thead th{position:sticky; top:0; background:var(--surface-2); z-index:1;}
+tr.row-err{background:var(--err-bg);}
+.badge{display:inline-block; padding:2px 8px; border-radius:20px; font-size:.72rem; font-weight:700;}
+.badge.ok{background:var(--ok-bg); color:var(--ok);}
+.badge.err{background:var(--err-bg); color:var(--err);}
+.badge.warn{background:var(--warn-bg); color:var(--warn);}
+.progress{height:8px; background:var(--surface-2); border-radius:6px; overflow:hidden; margin:14px 0;}
+.bar{height:100%; width:0%; background:var(--accent); transition:width .2s;}
+.log{max-height:300px; overflow-y:auto; font-size:.85rem; border:1px solid var(--border); border-radius:10px; padding:4px 0;}
+.log .item{display:flex; gap:8px; padding:6px 14px; border-bottom:1px solid var(--border);}
+.log .item:last-child{border-bottom:none;}
+.actions{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+footer{text-align:center; color:var(--text-dim); font-size:.8rem; margin-top:10px;}
+.hidden{display:none !important;}
 </style>
 </head>
 <body>
-<div class="page">
+<div class="wrap">
+  <h1>🎓 Student Bulk Upload</h1>
+  <p class="sub">Upload a CSV (name, class, house, gender) and idempotently upsert it into <code>students</code>. Re-running the same file updates existing rows instead of duplicating them.</p>
 
-  <header>
-    <div class="wave-bg" id="waveBg"></div>
-    <div class="head-left">
-      <div class="eyebrow">Digitronics · Unit Plan</div>
-      <h1>Sound Lab</h1>
-      <p class="sub">Audio Basics &amp; Podcasting with TwistedWave</p>
+  <div class="card">
+    <div class="drop" id="drop">
+      <div>📄 Drag & drop your CSV here, or <strong>click to browse</strong></div>
     </div>
-    <div class="badge-col">
-      <div class="grade-badge">Grade 4</div>
-      <div class="meta">5 SESSIONS · 90 MINS TOTAL</div>
-    </div>
-  </header>
-
-  <div class="goals">
-    <div class="goal-card">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#2F9C90" stroke-width="2"><path d="M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4" stroke-linecap="round"/></svg>
-      <div class="g-title">Hear It</div>
-      <div class="g-desc">Understand what sound &amp; audio actually are</div>
-    </div>
-    <div class="goal-card">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#E85D4E" stroke-width="2"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4M9 22h6" stroke-linecap="round"/></svg>
-      <div class="g-title">Record It</div>
-      <div class="g-desc">Use a mic to capture clear voice audio</div>
-    </div>
-    <div class="goal-card">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="g-title">Edit It</div>
-      <div class="g-desc">Trim, cut &amp; fade using TwistedWave</div>
-    </div>
-    <div class="goal-card">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#182B4A" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 15s1.2-2 3-2 3 2 3 2M9 9h.01M15 9h.01" stroke-linecap="round"/></svg>
-      <div class="g-title">Share It</div>
-      <div class="g-desc">Produce a real 30-second podcast clip</div>
+    <input type="file" id="fileInput" accept=".csv">
+    <div class="filebar hidden" id="filebar">
+      <span>File: <span class="name" id="fileName"></span></span>
+      <button class="ghost" id="clearBtn">Clear</button>
     </div>
   </div>
 
-  <section class="block">
-    <div class="section-tag"><div class="dot"></div><h2>Lesson Flow</h2><div class="rule"></div></div>
-    <div class="flow">
-
-      <div class="flow-row">
-        <div class="num">01</div>
-        <div class="flow-text"><div class="t-title">What Is Audio?</div><div class="t-desc">Sound waves, volume &amp; pitch, mic vs. speaker — with fun listening examples</div></div>
-        <div class="flow-time">15 min</div>
-        <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#2F9C90" stroke-width="2"><path d="M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4" stroke-linecap="round"/></svg></div>
-      </div>
-
-      <div class="flow-row">
-        <div class="num">02</div>
-        <div class="flow-text"><div class="t-title">Meet TwistedWave</div><div class="t-desc">Tour the recording screen, record &amp; play back a first practice clip</div></div>
-        <div class="flow-time">20 min</div>
-        <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#182B4A" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3" stroke-linecap="round"/></svg></div>
-      </div>
-
-      <div class="flow-row">
-        <div class="num">03</div>
-        <div class="flow-text"><div class="t-title">Cut, Trim &amp; Fade</div><div class="t-desc">Hands-on editing skills: select, trim silence, fade in/out</div></div>
-        <div class="flow-time">20 min</div>
-        <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="2"><path d="M6 9l12 6M6 15l12-6" stroke-linecap="round"/></svg></div>
-      </div>
-
-      <div class="flow-row">
-        <div class="num">04</div>
-        <div class="flow-text"><div class="t-title">Mic Technique &amp; Practice</div><div class="t-desc">Distance from mic, clear pace, avoiding pops — practice a script</div></div>
-        <div class="flow-time">15 min</div>
-        <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#E85D4E" stroke-width="2"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1" stroke-linecap="round"/></svg></div>
-      </div>
-
-      <div class="flow-row final">
-        <div class="num">05</div>
-        <div class="flow-text"><div class="t-title">Studio Time — Record Your Podcast</div><div class="t-desc">Final skill task: record, edit &amp; export a finished 30-second clip</div></div>
-        <div class="flow-time">20 min</div>
-        <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#E85D4E" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="#E85D4E"/></svg></div>
-      </div>
-
+  <div class="card hidden" id="previewCard">
+    <div class="stats">
+      <div class="stat"><div class="n" id="statTotal">0</div><div class="l">Rows</div></div>
+      <div class="stat ok"><div class="n" id="statValid">0</div><div class="l">Valid</div></div>
+      <div class="stat warn"><div class="n" id="statWarn">0</div><div class="l">Unknown house</div></div>
+      <div class="stat err"><div class="n" id="statInvalid">0</div><div class="l">Invalid</div></div>
     </div>
-  </section>
-
-  <section class="block">
-    <div class="section-tag"><div class="dot"></div><h2>Final Skill Task</h2><div class="rule"></div></div>
-    <div class="task-panel">
-      <div class="onair"><span>ON AIR</span></div>
-      <div class="task-copy">
-        <div class="tt">Record a 30-Second Podcast</div>
-        <p>Every student plans, records and edits one short audio clip in TwistedWave, then exports it as their finished piece — a true skill-based showcase of everything learned.</p>
-        <div class="options">
-          <div class="opt"><b>Option A · Meet Me</b>A friendly self-introduction — name, class &amp; one fun fact</div>
-          <div class="opt"><b>Option B · Ad Break</b>A cheerful radio advertisement for a made-up product</div>
-        </div>
-      </div>
+    <div class="tablewrap"><table id="previewTable"><thead></thead><tbody></tbody></table></div>
+    <div class="actions">
+      <button id="insertBtn">Upsert valid rows into Supabase</button>
     </div>
-  </section>
-
-  <div class="two-col">
-    <section class="block" style="margin-bottom:0;">
-      <div class="section-tag"><div class="dot"></div><h2>Skill Checklist</h2><div class="rule"></div></div>
-      <div class="checklist">
-        <div class="check-item"><div class="box"></div>Explains what audio &amp; sound waves are</div>
-        <div class="check-item"><div class="box"></div>Records clear voice audio using a mic</div>
-        <div class="check-item"><div class="box"></div>Trims and fades a clip in TwistedWave</div>
-        <div class="check-item"><div class="box"></div>Speaks clearly and confidently on mic</div>
-        <div class="check-item"><div class="box"></div>Exports a finished 30-second podcast</div>
-      </div>
-    </section>
-
-    <section class="block" style="margin-bottom:0;">
-      <div class="section-tag"><div class="dot"></div><h2>Equipment Needed</h2><div class="rule"></div></div>
-      <div class="mic-box">
-        <div class="mt">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#2F9C90" stroke-width="2" width="16" height="16"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v1a7 7 0 0014 0v-1M12 18v4M9 22h6" stroke-linecap="round"/></svg>
-          USB Microphone
-        </div>
-        <ul class="mic-specs">
-          <li>USB plug-and-play — no extra interface needed</li>
-          <li>Cardioid condenser mic for clear, focused voice pickup</li>
-          <li>Desktop stand + foam windscreen included</li>
-          <li>Works with Windows, macOS &amp; Chromebook</li>
-          <li>One unit per recording station (shared in small groups)</li>
-        </ul>
-        <div class="mic-budget">Medium budget unit required</div>
-      </div>
-    </section>
   </div>
 
-  <footer>
-    <span>Digitronics Department · Grade 4 Unit Plan</span>
-    <span>Tool: TwistedWave (web-based) · Skill-Based Learning</span>
-  </footer>
+  <div class="card hidden" id="resultCard">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="stats">
+      <div class="stat ok"><div class="n" id="rInserted">0</div><div class="l">Inserted</div></div>
+      <div class="stat ok"><div class="n" id="rUpdated">0</div><div class="l">Updated</div></div>
+      <div class="stat err"><div class="n" id="rFailed">0</div><div class="l">Failed</div></div>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
 
+  <footer>Connected to Supabase project · upserts on (name, class)</footer>
 </div>
 
 <script>
-  const bar = document.getElementById('waveBg');
-  const heights = [10,22,14,30,18,26,12,34,20,15,28,16,24,11,30,19,13,27,17,22,10,32,15,20,26,14,29,18,12,24];
-  heights.forEach(h=>{
-    const s = document.createElement('span');
-    s.style.height = h+'px';
-    bar.appendChild(s);
+const SUPABASE_URL = "https://osnrjfpajmiedijkyseu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_BwTM2Y3Yo6RfWMK9n6B9Iw_lmtkWcL_";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('fileInput');
+const filebar = document.getElementById('filebar');
+const fileNameEl = document.getElementById('fileName');
+const clearBtn = document.getElementById('clearBtn');
+const previewCard = document.getElementById('previewCard');
+const insertBtn = document.getElementById('insertBtn');
+const resultCard = document.getElementById('resultCard');
+const bar = document.getElementById('bar');
+const logEl = document.getElementById('log');
+
+let parsedRows = [];     // normalized records ready for review
+let knownHouses = null;  // Set of valid house names, or null if lookup failed
+
+drop.addEventListener('click', () => fileInput.click());
+['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+clearBtn.addEventListener('click', resetAll);
+
+function resetAll(){
+  parsedRows = [];
+  fileInput.value = '';
+  filebar.classList.add('hidden');
+  previewCard.classList.add('hidden');
+  resultCard.classList.add('hidden');
+}
+
+async function handleFile(file){
+  fileNameEl.textContent = file.name;
+  filebar.classList.remove('hidden');
+  resultCard.classList.add('hidden');
+  await loadHouses();
+  Papa.parse(file, {
+    header: true,
+    skipEmptyLines: true,
+    transformHeader: h => h.trim().toLowerCase(),
+    complete: res => { parsedRows = res.data.map(normalizeRow); renderPreview(); },
+    error: err => alert('Could not parse CSV: ' + err.message)
   });
+}
+
+async function loadHouses(){
+  try{
+    const { data, error } = await sb.from('houses').select('name');
+    knownHouses = error ? null : new Set(data.map(h => h.name));
+  }catch(e){ knownHouses = null; }
+}
+
+function normalizeRow(r){
+  const name = (r.name || '').trim().toUpperCase();
+  const cls  = (r.class || '').trim().toUpperCase();
+  const houseRaw = (r.house || '').trim();
+  const genderRaw = (r.gender || '').trim().toUpperCase();
+  let gender = null;
+  if (genderRaw === 'M' || genderRaw === 'BOY')  gender = 'Boy';
+  else if (genderRaw === 'F' || genderRaw === 'GIRL') gender = 'Girl';
+
+  const errors = [];
+  if (!name) errors.push('missing name');
+  if (!cls)  errors.push('missing class');
+  if (genderRaw && !gender) errors.push('gender must be M/F');
+
+  let warn = null;
+  if (houseRaw && knownHouses && !knownHouses.has(houseRaw)) warn = 'house "' + houseRaw + '" not in houses table';
+
+  return {
+    name, class: cls, house: houseRaw || null, gender,
+    errors, warn, status: errors.length ? 'invalid' : (warn ? 'warn' : 'valid')
+  };
+}
+
+function renderPreview(){
+  previewCard.classList.remove('hidden');
+  const total = parsedRows.length;
+  const valid = parsedRows.filter(r => r.status === 'valid').length;
+  const warnC = parsedRows.filter(r => r.status === 'warn').length;
+  const invalid = parsedRows.filter(r => r.status === 'invalid').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statValid').textContent = valid;
+  document.getElementById('statWarn').textContent = warnC;
+  document.getElementById('statInvalid').textContent = invalid;
+
+  const thead = document.querySelector('#previewTable thead');
+  const tbody = document.querySelector('#previewTable tbody');
+  thead.innerHTML = '<tr><th>Name</th><th>Class</th><th>House</th><th>Gender</th><th>Status</th></tr>';
+  tbody.innerHTML = parsedRows.map(r => `
+    <tr class="${r.status === 'invalid' ? 'row-err' : ''}">
+      <td>${esc(r.name)}</td><td>${esc(r.class)}</td><td>${esc(r.house || '—')}</td><td>${esc(r.gender || '—')}</td>
+      <td>${badge(r)}</td>
+    </tr>`).join('');
+
+  insertBtn.disabled = (valid + warnC) === 0;
+  insertBtn.textContent = `Upsert ${valid + warnC} valid row${(valid+warnC)===1?'':'s'} into Supabase`;
+}
+
+function badge(r){
+  if (r.status === 'invalid') return `<span class="badge err" title="${esc(r.errors.join(', '))}">✗ ${esc(r.errors[0])}</span>`;
+  if (r.status === 'warn')    return `<span class="badge warn" title="${esc(r.warn)}">⚠ unknown house</span>`;
+  return `<span class="badge ok">✓ valid</span>`;
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+insertBtn.addEventListener('click', runInserts);
+
+async function runInserts(){
+  const rows = parsedRows.filter(r => r.status !== 'invalid');
+  if (!rows.length) return;
+  insertBtn.disabled = true;
+  resultCard.classList.remove('hidden');
+  logEl.innerHTML = '';
+  bar.style.width = '0%';
+  let inserted = 0, updated = 0, failed = 0;
+
+  for (let i = 0; i < rows.length; i++){
+    const r = rows[i];
+    const payload = { name: r.name, class: r.class, house: r.house, gender: r.gender };
+    try{
+      // Check existence first so we can report insert vs update accurately.
+      const { data: existing } = await sb.from('students').select('id').eq('name', r.name).eq('class', r.class).maybeSingle();
+      const { error } = await sb.from('students').upsert(payload, { onConflict: 'name,class' });
+      if (error) throw error;
+      if (existing) { updated++; logItem('ok', `↻ Updated ${r.name} (${r.class})`); }
+      else { inserted++; logItem('ok', `✓ Inserted ${r.name} (${r.class})`); }
+    }catch(e){
+      failed++;
+      logItem('err', `✗ ${r.name} (${r.class}) — ${e.message || 'unknown error'}`);
+    }
+    bar.style.width = Math.round(((i+1)/rows.length)*100) + '%';
+    document.getElementById('rInserted').textContent = inserted;
+    document.getElementById('rUpdated').textContent = updated;
+    document.getElementById('rFailed').textContent = failed;
+  }
+  insertBtn.disabled = false;
+  insertBtn.textContent = 'Re-run upsert';
+}
+
+function logItem(type, text){
+  const div = document.createElement('div');
+  div.className = 'item';
+  div.innerHTML = `<span class="badge ${type}">${type === 'ok' ? '✓' : '✗'}</span><span>${esc(text)}</span>`;
+  logEl.prepend(div);
+}
 </script>
 </body>
 </html>
