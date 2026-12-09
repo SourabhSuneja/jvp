@@ -1605,7 +1605,7 @@ function openGameWiseModal(){
         else if(houseFilter) sq = sq.eq('house', houseFilter);
         if(game.gender && game.gender!=='Common') sq = sq.eq('gender', game.gender==='Boys'?'Boy':'Girl');
         if(game.eligible_grades && game.eligible_grades.length) sq = sq.in('grade', game.eligible_grades);
-        sq = sq.order('name');
+        sq = sq.order('class').order('name');
         const { data: studentsData, error: sErr } = await sq;
         if(sErr){ showToast(errMsg(sErr),'error'); students=[]; } else { students = studentsData || []; }
 
