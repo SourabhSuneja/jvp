@@ -1634,6 +1634,8 @@ function openGameWiseModal(){
 
       function render(){
         const area = document.getElementById('gw_area');
+        const prevList = area.querySelector('.pw-list');
+        const prevScrollTop = prevList ? prevList.scrollTop : 0;
         if(!students.length){
           area.innerHTML = `<div class="empty-state">${icon('empty')}<div class="t">No eligible students found</div></div>`;
           saveBtn.disabled = true;
@@ -1665,6 +1667,8 @@ function openGameWiseModal(){
           <div class="pw-info"><b>${esc(game.name)}</b> <span class="cell-sub">· ${esc(game.category_label)} · ${esc(game.gender)} · ${esc(game.game_type)}${game.game_type==='Team'?` · team size ${game.team_size} per house`:''}</span></div>
           <div class="pw-list" style="max-height:360px;">${students.map(rowHtml).join('')}</div>
         `;
+        const newList = area.querySelector('.pw-list');
+        if(newList) newList.scrollTop = prevScrollTop;
         area.querySelectorAll('input[type=checkbox]').forEach(cb=>{
           cb.addEventListener('change', ()=>{
             const house = cb.getAttribute('data-house');
