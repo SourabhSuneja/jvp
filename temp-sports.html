@@ -1527,14 +1527,14 @@ function openStudentWiseModal(){
         const toRemove = [...initial].filter(id=>!checked.has(id));
         if(!toAdd.length && !toRemove.length){ showToast('No changes to save','info'); closeModal(); return; }
         saveBtn.disabled = true; saveBtn.textContent='Saving…';
-        let ok = true;
-        if(toAdd.length){
-          const rows = toAdd.map(gid=>({ student_id: student.id, game_id: gid, recorded_by: state.userId }));
-          const { error } = await sb.from('participations').insert(rows);
+                let ok = true;
+        if(toRemove.length){
+          const { error } = await sb.from('participations').delete().eq('student_id', student.id).in('game_id', toRemove);
           if(error){ showToast(errMsg(error),'error'); ok=false; }
         }
-        if(ok && toRemove.length){
-          const { error } = await sb.from('participations').delete().eq('student_id', student.id).in('game_id', toRemove);
+        if(ok && toAdd.length){
+          const rows = toAdd.map(gid=>({ student_id: student.id, game_id: gid, recorded_by: state.userId }));
+          const { error } = await sb.from('participations').insert(rows);
           if(error){ showToast(errMsg(error),'error'); ok=false; }
         }
         saveBtn.disabled=false; saveBtn.textContent='Save participations';
