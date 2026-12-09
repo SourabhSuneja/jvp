@@ -307,6 +307,7 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
 
 .modal-overlay{position:fixed;inset:0;background:rgba(10,12,20,.5);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;}
 .modal{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--surface);border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-lg);}
+.modal.modal-wide{max-width:760px;}
 .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);}
 .modal-head h3{font-size:18px;}
 .modal-body{padding:20px;display:flex;flex-direction:column;gap:14px;}
@@ -331,6 +332,19 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
 .roster-card .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;}
 .roster-card .track{height:8px;border-radius:999px;background:var(--surface-2);margin-top:8px;overflow:hidden;}
 .roster-card .fill{height:100%;border-radius:999px;}
+
+.pw-info{padding:10px 12px;background:var(--surface-2);border-radius:10px;margin-bottom:4px;font-size:13px;}
+.pw-section{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.pw-section:first-of-type{margin-top:0;}
+.pw-section-head{display:flex;align-items:center;justify-content:space-between;}
+.pw-section-head h4{font-size:13px;}
+.pw-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px;}
+.check-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer;}
+.check-row:hover{background:var(--surface-2);}
+.check-row input{flex:none;width:16px;height:16px;}
+.check-row .rname{flex:1;min-width:0;}
+.check-row.disabled{opacity:.62;cursor:not-allowed;}
+.check-row.disabled .rname{text-decoration:line-through;color:var(--text-faint);}
 
 .loader{display:flex;align-items:center;justify-content:center;padding:50px;}
 .spin{width:26px;height:26px;border:3px solid var(--surface-3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
@@ -537,7 +551,10 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
           <div class="card card-pad">
             <div class="section-head">
               <div><h3>Participations</h3><div class="desc" id="partsDesc">—</div></div>
-              <button class="btn btn-primary" id="addPartBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Record participation</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="addPartByStudentBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>By student</button>
+                <button class="btn btn-primary" id="addPartByGameBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>By game</button>
+              </div>
             </div>
           </div>
           <div class="card card-pad">
@@ -687,11 +704,11 @@ function errMsg(e){
 }
 function closeModal(){ document.getElementById('modalRoot').innerHTML=''; document.removeEventListener('keydown', escCloseHandler); }
 function escCloseHandler(e){ if(e.key==='Escape') closeModal(); }
-function openModal({title, bodyHtml, footHtml, onMount}){
+function openModal({title, bodyHtml, footHtml, onMount, wide}){
   const root = document.getElementById('modalRoot');
   root.innerHTML = `
     <div class="modal-overlay" id="modalOverlay">
-      <div class="modal">
+      <div class="modal ${wide?'modal-wide':''}">
         <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" id="modalCloseBtn">${icon('close')}</button></div>
         <div class="modal-body">${bodyHtml}</div>
         ${footHtml?`<div class="modal-foot">${footHtml}</div>`:''}
@@ -1373,46 +1390,316 @@ document.getElementById('partSearch').addEventListener('input', onPartSearch);
 document.getElementById('partHouseFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.house=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
 document.getElementById('partGameFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.gameId=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
 document.getElementById('partTypeFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.type=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
-document.getElementById('addPartBtn').onclick = ()=> openPartModal();
+document.getElementById('addPartByStudentBtn').onclick = ()=> openStudentWiseModal();
+document.getElementById('addPartByGameBtn').onclick = ()=> openGameWiseModal();
 
-function openPartModal(){
-  let chosenStudent=null, chosenGame=null;
+/* ---------------------------------------------------------------------
+   Eligibility helpers shared by both participation-recording interfaces
+--------------------------------------------------------------------- */
+function studentGenderMatchesGame(game, studentGender){
+  if(!game || game.gender==='Common') return true;
+  if(game.gender==='Boys') return studentGender==='Boy';
+  if(game.gender==='Girls') return studentGender==='Girl';
+  return true;
+}
+function isStudentEligibleForGame(student, game){
+  if(!student || !game) return false;
+  const grade = String(student.grade ?? gradeOf(student.class) ?? '');
+  if(!grade || !(game.eligible_grades||[]).map(String).includes(grade)) return false;
+  return studentGenderMatchesGame(game, student.gender);
+}
+
+/* =======================================================================
+   STUDENT-WISE participation recording
+   Search a student, see every game they're eligible for (segregated by
+   type), check/uncheck, save. Caps (max individual/team games, team_size
+   per house) are enforced live as checkboxes are toggled.
+======================================================================= */
+function openStudentWiseModal(){
+  let student = null;
+  let checked = new Set();   // game ids currently checked in the UI
+  let initial = new Set();   // game ids the student was already in, on load
+  let houseTeamCounts = {};  // game_id -> current count of that game's roster for the student's house
+
   openModal({
-    title:'Record participation',
-    bodyHtml:`
-      <div class="field"><label>Student<span class="req">*</span></label><div id="cb_student"></div></div>
-      <div class="field"><label>Game<span class="req">*</span></label><div id="cb_game"></div></div>
-      <p class="auth-hint">Eligibility (grade, gender), house roster limits and per-student game caps are all checked automatically when you submit.</p>`,
-    footHtml:`<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="saveBtn">Record</button>`,
-    onMount:()=>{
-      mountServerCombobox('cb_student', {
+    title: 'Record participation — by student',
+    wide: true,
+    bodyHtml: `
+      <div class="field"><label>Student<span class="req">*</span></label><div id="spw_student_cb"></div></div>
+      <div id="spw_area"><p class="cell-sub">Search for a student to see the games they're eligible for.</p></div>
+    `,
+    footHtml: `<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="spwSaveBtn" disabled>Save participations</button>`,
+    onMount: ()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      const saveBtn = document.getElementById('spwSaveBtn');
+
+      mountServerCombobox('spw_student_cb', {
         placeholder:'Type a student name…', minChars:2,
         fetcher: async (q)=>{
-          let query = sb.from('students').select('id,name,class,house,gender').ilike('name', `%${q}%`).limit(20);
+          let query = sb.from('students').select('id,name,class,house,gender,grade').ilike('name', `%${q}%`).limit(20);
           if(state.role!=='admin') query = query.eq('house', state.house);
           const { data, error } = await query;
           if(error){ showToast(errMsg(error),'error'); return []; }
           return data || [];
         },
         filterText: s=>`${s.name} (${s.class})`,
-        render: s=>`${esc(s.name)}<span class="s">${esc(s.class)} (Grade ${esc(gradeOf(s.class))}) · ${esc(s.house||'no house')} · ${esc(s.gender||'—')}</span>`,
-        onSelect: s=> chosenStudent = s,
+        render: s=>`${esc(s.name)}<span class="s">${esc(s.class)} (Grade ${esc(s.grade)}) · ${esc(s.house||'no house')} · ${esc(s.gender||'—')}</span>`,
+        onSelect: async (s)=>{
+          if(!s) return;
+          student = s;
+          await loadForStudent();
+        },
       });
-      mountCombobox('cb_game', {
+
+      async function loadForStudent(){
+        document.getElementById('spw_area').innerHTML = `<div class="loader"><div class="spin"></div></div>`;
+        saveBtn.disabled = true;
+        const [partsRes, houseRes] = await Promise.all([
+          sb.from('participations').select('id,game_id').eq('student_id', student.id),
+          sb.from('participations').select('game_id').eq('house', student.house || '__none__'),
+        ]);
+        if(partsRes.error) showToast(errMsg(partsRes.error),'error');
+        if(houseRes.error) showToast(errMsg(houseRes.error),'error');
+        initial = new Set((partsRes.data||[]).map(p=>p.game_id));
+        checked = new Set(initial);
+        houseTeamCounts = {};
+        (houseRes.data||[]).forEach(r=>{ houseTeamCounts[r.game_id] = (houseTeamCounts[r.game_id]||0)+1; });
+        render();
+      }
+
+      function render(){
+        const games = state.games.filter(g=>isStudentEligibleForGame(student, g));
+        const indiv = games.filter(g=>g.game_type==='Individual');
+        const team = games.filter(g=>g.game_type==='Team');
+        const maxIndiv = state.settings?.max_individual_games ?? 0;
+        const maxTeam = state.settings?.max_team_games ?? 0;
+        const checkedIndivCount = [...checked].filter(id=>gameById(id)?.game_type==='Individual').length;
+        const checkedTeamCount = [...checked].filter(id=>gameById(id)?.game_type==='Team').length;
+
+        function rowHtml(g){
+          const isChecked = checked.has(g.id);
+          let disabled=false, reason='';
+          if(!isChecked){
+            if(g.game_type==='Individual' && checkedIndivCount>=maxIndiv){ disabled=true; reason=`Max ${maxIndiv} individual games reached`; }
+            if(g.game_type==='Team'){
+              if(checkedTeamCount>=maxTeam){ disabled=true; reason=`Max ${maxTeam} team games reached`; }
+              else if((houseTeamCounts[g.id]||0) >= (g.team_size||0)){ disabled=true; reason=`${esc(student.house||'House')} roster full (${g.team_size}/${g.team_size})`; }
+            }
+          }
+          return `<label class="check-row ${disabled?'disabled':''}">
+            <input type="checkbox" data-gid="${g.id}" ${isChecked?'checked':''} ${disabled?'disabled':''}/>
+            <span class="rname">${esc(g.name)} <span class="cell-sub">${esc(g.category_label)} · ${esc(g.gender)}${g.game_type==='Team'?` · team of ${g.team_size}`:''}</span></span>
+            ${disabled?`<span class="pill pill-bad">${esc(reason)}</span>`:(isChecked?`<span class="pill pill-good">${icon('check')} Added</span>`:'')}
+          </label>`;
+        }
+
+        document.getElementById('spw_area').innerHTML = `
+          <div class="pw-info"><b>${esc(student.name)}</b> <span class="cell-sub">· ${esc(student.class)} (Grade ${esc(student.grade)}) · <span class="pill ${housePillClass(student.house)}" style="padding:1px 7px;">${esc(student.house||'—')}</span> · ${esc(student.gender||'—')}</span></div>
+          <div class="pw-section">
+            <div class="pw-section-head"><h4>Individual games</h4><span class="cell-sub num">${checkedIndivCount} / ${maxIndiv}</span></div>
+            <div class="pw-list">${indiv.length?indiv.map(rowHtml).join(''):'<p class="cell-sub">No individual games this student is eligible for.</p>'}</div>
+          </div>
+          <div class="pw-section">
+            <div class="pw-section-head"><h4>Team games</h4><span class="cell-sub num">${checkedTeamCount} / ${maxTeam}</span></div>
+            <div class="pw-list">${team.length?team.map(rowHtml).join(''):'<p class="cell-sub">No team games this student is eligible for.</p>'}</div>
+          </div>
+        `;
+        document.getElementById('spw_area').querySelectorAll('input[type=checkbox]').forEach(cb=>{
+          cb.addEventListener('change', ()=>{
+            const gid = cb.getAttribute('data-gid');
+            const g = gameById(gid);
+            if(cb.checked){
+              checked.add(gid);
+              if(g?.game_type==='Team') houseTeamCounts[gid] = (houseTeamCounts[gid]||0)+1;
+            } else {
+              checked.delete(gid);
+              if(g?.game_type==='Team') houseTeamCounts[gid] = Math.max(0,(houseTeamCounts[gid]||0)-1);
+            }
+            render();
+          });
+        });
+        saveBtn.disabled = false;
+      }
+
+      saveBtn.onclick = async ()=>{
+        if(!student){ showToast('Pick a student first','error'); return; }
+        const toAdd = [...checked].filter(id=>!initial.has(id));
+        const toRemove = [...initial].filter(id=>!checked.has(id));
+        if(!toAdd.length && !toRemove.length){ showToast('No changes to save','info'); closeModal(); return; }
+        saveBtn.disabled = true; saveBtn.textContent='Saving…';
+        let ok = true;
+        if(toAdd.length){
+          const rows = toAdd.map(gid=>({ student_id: student.id, game_id: gid, recorded_by: state.userId }));
+          const { error } = await sb.from('participations').insert(rows);
+          if(error){ showToast(errMsg(error),'error'); ok=false; }
+        }
+        if(ok && toRemove.length){
+          const { error } = await sb.from('participations').delete().eq('student_id', student.id).in('game_id', toRemove);
+          if(error){ showToast(errMsg(error),'error'); ok=false; }
+        }
+        saveBtn.disabled=false; saveBtn.textContent='Save participations';
+        if(!ok) return;
+        showToast('Participations updated','success');
+        closeModal();
+        await renderParticipations();
+      };
+    }
+  });
+}
+
+/* =======================================================================
+   GAME-WISE participation recording
+   Pick a game, see every eligible student (own house for housemasters,
+   optionally filtered by house for admins), check/uncheck, save. Caps
+   are enforced live, same as the student-wise view.
+======================================================================= */
+function openGameWiseModal(){
+  let game = null;
+  let houseFilter = '';
+  let students = [];
+  let checked = new Set();     // student ids currently checked for this game
+  let initial = new Set();     // student ids already in this game, on load
+  let houseCounts = {};        // house -> current roster count for this game (team games)
+  let otherCounts = {};        // student_id -> { individual, team } counts in OTHER games
+
+  openModal({
+    title: 'Record participation — by game',
+    wide: true,
+    bodyHtml: `
+      <div class="form-grid">
+        <div class="field ${state.role==='admin'?'':'span2'}"><label>Game<span class="req">*</span></label><div id="gw_game_cb"></div></div>
+        <div class="field ${state.role==='admin'?'':'hidden'}"><label>House</label><select class="select" id="gw_house_filter"><option value="">All houses</option>${HOUSE_NAMES.map(h=>`<option value="${h}">${h}</option>`).join('')}</select></div>
+      </div>
+      <div id="gw_area"><p class="cell-sub">Search and select a game to see eligible students.</p></div>
+    `,
+    footHtml: `<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="gwSaveBtn" disabled>Save participations</button>`,
+    onMount: ()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      const saveBtn = document.getElementById('gwSaveBtn');
+
+      if(state.role==='admin'){
+        document.getElementById('gw_house_filter').addEventListener('change', async (e)=>{
+          houseFilter = e.target.value;
+          if(game) await loadForGame();
+        });
+      }
+
+      mountCombobox('gw_game_cb', {
         items: state.games,
         placeholder:'Search game by name…',
         filterText: g=>`${g.name} ${g.category_label}`,
         render: g=>`${esc(g.name)}<span class="s">${esc(g.category_label)} · ${esc(g.gender)} · ${esc(g.game_type)} · grades ${(g.eligible_grades||[]).join(',')}</span>`,
-        onSelect: g=> chosenGame = g,
+        onSelect: async (g)=>{
+          if(!g) return;
+          game = g;
+          await loadForGame();
+        },
       });
-      document.getElementById('cancelBtn').onclick = closeModal;
-      document.getElementById('saveBtn').onclick = async ()=>{
-        if(!chosenStudent || !chosenGame){ showToast('Pick both a student and a game','error'); return; }
-        const btn = document.getElementById('saveBtn'); btn.disabled=true; btn.textContent='Recording…';
-        const { error } = await sb.from('participations').insert({ student_id: chosenStudent.id, game_id: chosenGame.id, recorded_by: state.userId });
-        btn.disabled=false; btn.textContent='Record';
-        if(error){ showToast(errMsg(error),'error'); return; }
-        showToast('Participation recorded','success');
+
+      async function loadForGame(){
+        document.getElementById('gw_area').innerHTML = `<div class="loader"><div class="spin"></div></div>`;
+        saveBtn.disabled = true;
+
+        let sq = sb.from('students').select('id,name,class,house,gender,grade');
+        if(state.role!=='admin') sq = sq.eq('house', state.house);
+        else if(houseFilter) sq = sq.eq('house', houseFilter);
+        if(game.gender && game.gender!=='Common') sq = sq.eq('gender', game.gender==='Boys'?'Boy':'Girl');
+        if(game.eligible_grades && game.eligible_grades.length) sq = sq.in('grade', game.eligible_grades);
+        sq = sq.order('name');
+        const { data: studentsData, error: sErr } = await sq;
+        if(sErr){ showToast(errMsg(sErr),'error'); students=[]; } else { students = studentsData || []; }
+
+        const ids = students.map(s=>s.id);
+        const [partsForGameRes, otherPartsRes] = await Promise.all([
+          sb.from('participations').select('student_id,house').eq('game_id', game.id),
+          ids.length ? sb.from('participations').select('student_id,game_id,games(game_type)').in('student_id', ids) : Promise.resolve({data:[]}),
+        ]);
+        const partsForGame = partsForGameRes.data || [];
+        initial = new Set(partsForGame.map(p=>p.student_id));
+        checked = new Set(initial);
+        houseCounts = {};
+        partsForGame.forEach(p=>{ houseCounts[p.house] = (houseCounts[p.house]||0)+1; });
+
+        otherCounts = {};
+        (otherPartsRes.data||[]).forEach(r=>{
+          if(r.game_id === game.id) return;
+          if(!otherCounts[r.student_id]) otherCounts[r.student_id] = { individual:0, team:0 };
+          const t = r.games?.game_type;
+          if(t==='Individual') otherCounts[r.student_id].individual++;
+          else if(t==='Team') otherCounts[r.student_id].team++;
+        });
+
+        render();
+      }
+
+      function render(){
+        const area = document.getElementById('gw_area');
+        if(!students.length){
+          area.innerHTML = `<div class="empty-state">${icon('empty')}<div class="t">No eligible students found</div></div>`;
+          saveBtn.disabled = true;
+          return;
+        }
+        const maxIndiv = state.settings?.max_individual_games ?? 0;
+        const maxTeam = state.settings?.max_team_games ?? 0;
+
+        function rowHtml(s){
+          const isChecked = checked.has(s.id);
+          const c = otherCounts[s.id] || { individual:0, team:0 };
+          let disabled=false, reason='';
+          if(!isChecked){
+            if(game.game_type==='Individual' && c.individual>=maxIndiv){ disabled=true; reason=`At ${maxIndiv}-game individual limit`; }
+            if(game.game_type==='Team'){
+              if(c.team>=maxTeam){ disabled=true; reason=`At ${maxTeam}-game team limit`; }
+              else if((houseCounts[s.house]||0) >= (game.team_size||0)){ disabled=true; reason=`${esc(s.house||'House')} roster full`; }
+            }
+          }
+          return `<label class="check-row ${disabled?'disabled':''}">
+            <input type="checkbox" data-sid="${s.id}" data-house="${esc(s.house||'')}" ${isChecked?'checked':''} ${disabled?'disabled':''}/>
+            <span class="rname">${esc(s.name)} <span class="cell-sub">${esc(s.class)} (Grade ${esc(s.grade)}) · ${esc(s.gender||'—')}</span></span>
+            <span class="pill ${housePillClass(s.house)}" style="padding:1px 7px;">${esc(s.house||'—')}</span>
+            ${disabled?`<span class="pill pill-bad">${esc(reason)}</span>`:(isChecked?`<span class="pill pill-good">${icon('check')} Added</span>`:'')}
+          </label>`;
+        }
+
+        area.innerHTML = `
+          <div class="pw-info"><b>${esc(game.name)}</b> <span class="cell-sub">· ${esc(game.category_label)} · ${esc(game.gender)} · ${esc(game.game_type)}${game.game_type==='Team'?` · team size ${game.team_size} per house`:''}</span></div>
+          <div class="pw-list" style="max-height:360px;">${students.map(rowHtml).join('')}</div>
+        `;
+        area.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+          cb.addEventListener('change', ()=>{
+            const house = cb.getAttribute('data-house');
+            if(cb.checked){
+              checked.add(cb.getAttribute('data-sid'));
+              if(game.game_type==='Team') houseCounts[house] = (houseCounts[house]||0)+1;
+            } else {
+              checked.delete(cb.getAttribute('data-sid'));
+              if(game.game_type==='Team') houseCounts[house] = Math.max(0,(houseCounts[house]||0)-1);
+            }
+            render();
+          });
+        });
+        saveBtn.disabled = false;
+      }
+
+      saveBtn.onclick = async ()=>{
+        if(!game){ showToast('Pick a game first','error'); return; }
+        const toAdd = [...checked].filter(id=>!initial.has(id));
+        const toRemove = [...initial].filter(id=>!checked.has(id));
+        if(!toAdd.length && !toRemove.length){ showToast('No changes to save','info'); closeModal(); return; }
+        saveBtn.disabled = true; saveBtn.textContent='Saving…';
+        let ok = true;
+        if(toAdd.length){
+          const rows = toAdd.map(sid=>({ student_id: sid, game_id: game.id, recorded_by: state.userId }));
+          const { error } = await sb.from('participations').insert(rows);
+          if(error){ showToast(errMsg(error),'error'); ok=false; }
+        }
+        if(ok && toRemove.length){
+          const { error } = await sb.from('participations').delete().eq('game_id', game.id).in('student_id', toRemove);
+          if(error){ showToast(errMsg(error),'error'); ok=false; }
+        }
+        saveBtn.disabled=false; saveBtn.textContent='Save participations';
+        if(!ok) return;
+        showToast('Participations updated','success');
         closeModal();
         await renderParticipations();
       };
