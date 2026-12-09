@@ -688,6 +688,14 @@ function debounce(fn, ms){
   let t=null;
   return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms); };
 }
+function naturalCompareClass(a, b){
+  const pa = String(a).split('-');
+  const pb = String(b).split('-');
+  const na = parseInt(pa[0], 10);
+  const nb = parseInt(pb[0], 10);
+  if(na !== nb) return na - nb;
+  return pa.slice(1).join('-').localeCompare(pb.slice(1).join('-'));
+}
 function showToast(message, type){
   type = type || 'info';
   const stack = document.getElementById('toastStack');
@@ -799,7 +807,7 @@ function mountServerCombobox(containerId, {placeholder, minChars, fetcher, onSel
 const state = {
   session:null, userId:null,
   role:null, house:null, myName:'',
-  houses:[], games:[], settings:null, admins:[], housemasters:[],
+  houses:[], games:[], classes:[], settings:null, admins:[], housemasters:[],
   studentsPage:{ rows:[], page:0, total:0, filters:{ q:'', house:'', gender:'', grade:'' } },
   partsPage:{ rows:[], page:0, total:0, filters:{ q:'', house:'', gameId:'', type:'' } },
   gameFilters:{ q:'', type:'', gender:'', grade:'' },
@@ -964,6 +972,7 @@ async function loadLookups(){
   const tasks = [
     sb.from('houses').select('name').then(r=>({k:'houses',r})),
     sb.from('games').select('*').order('name').then(r=>({k:'games',r})),
+    sb.from('classes').select('class_name').then(r=>({k:'classes',r})),
     sb.from('app_settings').select('*').eq('id',true).maybeSingle().then(r=>({k:'settings',r})),
   ];
   if(state.role==='admin'){
@@ -974,6 +983,7 @@ async function loadLookups(){
   for(const {k,r} of results){
     if(r.error){ showToast(`Couldn't load ${k}: ${errMsg(r.error)}`,'error'); continue; }
     if(k==='settings'){ state.settings = r.data; }
+    else if(k==='classes'){ state.classes = (r.data||[]).map(x=>x.class_name).sort(naturalCompareClass); }
     else { state[k] = r.data || []; }
   }
 }
@@ -1158,7 +1168,12 @@ function openStudentModal(student){
     bodyHtml: `
       <div class="form-grid">
         <div class="field span2"><label>Full name<span class="req">*</span></label><input class="input" id="f_name" value="${esc(student?.name||'')}" required/></div>
-        <div class="field"><label>Class<span class="req">*</span></label><input class="input" id="f_class" placeholder="e.g. 4-A2" value="${esc(student?.class||'')}" required/></div>
+        <div class="field"><label>Class<span class="req">*</span></label>
+          <select class="select" id="f_class" required>
+            <option value="">Select class</option>
+            ${state.classes.map(c=>`<option value="${esc(c)}" ${student?.class===c?'selected':''}>${esc(c)}</option>`).join('')}
+          </select>
+        </div>
         <div class="field"><label>House</label><select class="select" id="f_house" ${lockedHouse?'disabled':''}><option value="">—</option>${houseOptions}</select></div>
         <div class="field"><label>Gender</label><select class="select" id="f_gender"><option value="">—</option><option value="Boy" ${student?.gender==='Boy'?'selected':''}>Boy</option><option value="Girl" ${student?.gender==='Girl'?'selected':''}>Girl</option></select></div>
         <div class="field"><label>Roll number</label><input class="input" type="number" id="f_roll" value="${student?.roll_number??''}"/></div>
