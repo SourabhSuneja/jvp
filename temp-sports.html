@@ -1188,6 +1188,14 @@ function openStudentModal(student){
     footHtml: `<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="saveBtn">${isEdit?'Save changes':'Add student'}</button>`,
     onMount: ()=>{
       document.getElementById('cancelBtn').onclick = closeModal;
+      ['f_name','f_father','f_mother'].forEach(id=>{
+          const el = document.getElementById(id);
+          el.addEventListener('input', ()=>{
+          const start = el.selectionStart, end = el.selectionEnd;
+          el.value = el.value.toUpperCase();
+          el.setSelectionRange(start, end);
+        });
+      });
       document.getElementById('saveBtn').onclick = async ()=>{
         const payload = {
           name: document.getElementById('f_name').value.trim(),
