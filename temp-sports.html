@@ -364,6 +364,16 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
   .hamburger{display:flex;}
   .sb-scrim{position:fixed;inset:0;background:rgba(10,12,20,.4);z-index:35;}
 }
+
+/* ======================= Grouped-game additions ======================= */
+.group-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+.group-card .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;gap:8px;}
+.group-members{display:flex;flex-wrap:wrap;gap:6px;}
+.group-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;background:var(--surface-2);font-size:12px;font-weight:600;}
+.group-chip button{border:0;background:transparent;color:var(--text-faint);cursor:pointer;display:flex;padding:0;}
+.group-chip button:hover{color:var(--bad);}
+.group-chip svg{width:13px;height:13px;}
+.orphan-card{border:1px dashed var(--warn);border-radius:12px;padding:10px 12px;background:var(--warn-soft);font-size:13px;margin-bottom:8px;}
 </style>
 </head>
 <body>
@@ -535,14 +545,14 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
             </div>
             <div class="toolbar" style="margin-top:14px;">
               <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="gameSearch" placeholder="Search name or category…"/></div>
-              <select class="select" id="gameTypeFilter" style="max-width:150px;"><option value="">Any type</option><option value="Individual">Individual</option><option value="Team">Team</option></select>
+              <select class="select" id="gameTypeFilter" style="max-width:150px;"><option value="">Any type</option><option value="Individual">Individual</option><option value="Team">Team</option><option value="Grouped">Grouped</option></select>
               <select class="select" id="gameGenderFilter" style="max-width:150px;"><option value="">Any gender</option><option value="Boys">Boys</option><option value="Girls">Girls</option><option value="Common">Common</option></select>
               <select class="select" id="gameGradeFilter" style="max-width:130px;"></select>
             </div>
           </div>
           <div class="card">
             <div class="table-wrap" style="border:0;">
-              <table><thead><tr><th>Name</th><th>Category</th><th>Type</th><th>Gender</th><th>Grades</th><th>Counts?</th><th>Team size</th><th></th></tr></thead><tbody id="gamesBody"></tbody></table>
+              <table><thead><tr><th>Name</th><th>Category</th><th>Type</th><th>Gender</th><th>Grades</th><th>Counts?</th><th>Size</th><th></th></tr></thead><tbody id="gamesBody"></tbody></table>
             </div>
           </div>
         </section>
@@ -562,16 +572,20 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
             <div class="roster-grid" id="rosterGrid" style="margin-top:12px;"></div>
           </div>
           <div class="card card-pad">
+            <div class="section-head"><h3 style="font-size:14px;">Orphan groups <span class="cell-sub">(Grouped games still short of students)</span></h3></div>
+            <div id="orphanGroupsArea" style="margin-top:12px;"></div>
+          </div>
+          <div class="card card-pad">
             <div class="toolbar">
               <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="partSearch" placeholder="Search student or game…"/></div>
               <select class="select" id="partHouseFilter" style="max-width:150px;"></select>
               <select class="select" id="partGameFilter" style="max-width:220px;"><option value="">Any game</option></select>
-              <select class="select" id="partTypeFilter" style="max-width:150px;"><option value="">Any type</option><option value="Individual">Individual</option><option value="Team">Team</option></select>
+              <select class="select" id="partTypeFilter" style="max-width:150px;"><option value="">Any type</option><option value="Individual">Individual</option><option value="Team">Team</option><option value="Grouped">Grouped</option></select>
             </div>
           </div>
           <div class="card">
             <div class="table-wrap" style="border:0;">
-              <table><thead><tr><th>Student</th><th>Grade</th><th>House</th><th>Game</th><th>Type</th><th>Recorded</th><th></th></tr></thead><tbody id="partsBody"></tbody></table>
+              <table><thead><tr><th>Student</th><th>Grade</th><th>House</th><th>Game</th><th>Type</th><th>Group</th><th>Recorded</th><th></th></tr></thead><tbody id="partsBody"></tbody></table>
             </div>
             <div class="pager" id="partsPager"></div>
           </div>
@@ -583,6 +597,7 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
             <div class="form-grid" style="margin-top:14px;max-width:500px;">
               <div class="field"><label>Max team games per student</label><input class="input" type="number" min="0" id="setMaxTeam"/></div>
               <div class="field"><label>Max individual games per student</label><input class="input" type="number" min="0" id="setMaxIndiv"/></div>
+              <div class="field"><label>Max grouped games per student</label><input class="input" type="number" min="0" id="setMaxGrouped"/></div>
             </div>
             <div style="margin-top:16px;"><button class="btn btn-primary" id="saveSettingsBtn">Save limits</button></div>
           </div>
@@ -1008,7 +1023,7 @@ async function fetchStudentsPage(){
 async function fetchParticipationsPage(){
   const f = state.partsPage.filters;
   let q = sb.from('participations').select(
-    'id,house,created_at,student_id,game_id,students(name,class,grade,gender),games(name,category_label,game_type,gender,counts_for_result)',
+    'id,house,created_at,student_id,game_id,group_id,group_label,students(name,class,grade,gender),games(name,category_label,game_type,gender,counts_for_result)',
     { count:'exact' }
   );
   if(state.role!=='admin') q = q.eq('house', state.house);
@@ -1071,6 +1086,34 @@ async function fetchRosterCounts(){
   });
 }
 
+/* Orphan groups: Grouped-game groups whose member count hasn't reached
+   the game's team_size yet. Backed by the public.orphan_groups view,
+   which runs with the querying user's own RLS (security_invoker), so a
+   housemaster transparently only ever sees their own house's groups. */
+async function renderOrphanGroups(){
+  const area = document.getElementById('orphanGroupsArea');
+  if(!area) return;
+  area.innerHTML = `<div class="loader"><div class="spin"></div></div>`;
+  let q = sb.from('orphan_groups').select('*');
+  if(state.role!=='admin') q = q.eq('house', state.house);
+  const { data, error } = await q.order('house').order('game_name');
+  if(error){
+    area.innerHTML = `<p class="cell-sub">Couldn't load orphan groups: ${esc(errMsg(error))}</p>`;
+    return;
+  }
+  if(!data || !data.length){
+    area.innerHTML = `<p class="cell-sub">No incomplete groups right now.</p>`;
+    return;
+  }
+  area.innerHTML = data.map(o=>`
+    <div class="orphan-card">
+      <b>${esc(o.game_name)}</b> <span class="cell-sub">${esc(o.category_label)}</span>
+      · <span class="pill ${housePillClass(o.house)}" style="padding:1px 7px;">${esc(o.house)}</span>
+      · ${esc(o.group_label || ('Group '+String(o.group_id).slice(0,4)))}
+      — <b class="num">${o.current_size}/${o.required_size}</b> (${o.students_needed} more needed)
+    </div>`).join('');
+}
+
 async function initAppShell(){
   initTheme();
   document.getElementById('meAvatar').textContent = initialsOf(state.myName || 'Me');
@@ -1097,7 +1140,7 @@ async function renderDashboard(){
     <div class="card stat-tile"><div class="lbl">Students</div><div class="val num">${d.totalStudents}</div><div class="sub">${state.role==='admin'?'across all houses':'in '+esc(state.house)}</div></div>
     <div class="card stat-tile"><div class="lbl">Games</div><div class="val num">${d.totalGames}</div><div class="sub">${state.games.filter(g=>g.counts_for_result).length} count toward result</div></div>
     <div class="card stat-tile"><div class="lbl">Participations</div><div class="val num">${d.totalParts}</div><div class="sub">records logged</div></div>
-    <div class="card stat-tile"><div class="lbl">Limits</div><div class="val num" style="font-size:20px;">${state.settings?state.settings.max_team_games:'—'} / ${state.settings?state.settings.max_individual_games:'—'}</div><div class="sub">team / individual per student</div></div>
+    <div class="card stat-tile"><div class="lbl">Limits</div><div class="val num" style="font-size:20px;">${state.settings?state.settings.max_team_games:'—'} / ${state.settings?state.settings.max_individual_games:'—'} / ${state.settings?state.settings.max_grouped_games:'—'}</div><div class="sub">team / individual / grouped per student</div></div>
   `;
   const max = Math.max(1, ...Object.values(d.houseBreakdown));
   document.getElementById('houseBars').innerHTML = Object.keys(d.houseBreakdown).map(h=>`
@@ -1269,7 +1312,7 @@ function drawGamesTable(){
       <td>${esc(g.gender)}</td>
       <td>${(g.eligible_grades||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join(' ')}</td>
       <td>${g.counts_for_result?`<span class="pill pill-good">${icon('check')} Yes</span>`:`<span class="pill pill-neutral">No</span>`}</td>
-      <td class="num">${g.team_size??'—'}</td>
+      <td class="num">${g.team_size??'—'}${(g.team_size && g.game_type==='Grouped')?' <span class="cell-sub">/ group</span>':''}</td>
       <td class="actions">
         ${state.role==='admin'?`<button class="icon-btn" data-edit-game="${g.id}">${icon('edit')}</button><button class="icon-btn" data-del-game="${g.id}">${icon('trash')}</button>`:''}
       </td>
@@ -1291,21 +1334,27 @@ function openGameModal(game){
       <div class="form-grid">
         <div class="field span2"><label>Name<span class="req">*</span></label><input class="input" id="g_name" value="${esc(game?.name||'')}" placeholder="e.g. Kho Kho"/></div>
         <div class="field"><label>Type<span class="req">*</span></label>
-          <select class="select" id="g_type"><option value="Individual" ${game?.game_type==='Individual'?'selected':''}>Individual</option><option value="Team" ${game?.game_type==='Team'?'selected':''}>Team</option></select>
+          <select class="select" id="g_type"><option value="Individual" ${game?.game_type==='Individual'?'selected':''}>Individual</option><option value="Team" ${game?.game_type==='Team'?'selected':''}>Team</option><option value="Grouped" ${game?.game_type==='Grouped'?'selected':''}>Grouped</option></select>
         </div>
         <div class="field"><label>Gender<span class="req">*</span></label>
           <select class="select" id="g_gender"><option value="Common" ${game?.gender==='Common'?'selected':''}>Common</option><option value="Boys" ${game?.gender==='Boys'?'selected':''}>Boys</option><option value="Girls" ${game?.gender==='Girls'?'selected':''}>Girls</option></select>
         </div>
         <div class="field span2"><label>Category label<span class="req">*</span></label><input class="input" id="g_cat" placeholder="e.g. Class 3 to 5" value="${esc(game?.category_label||'')}"/></div>
         <div class="field span2"><label>Eligible grades<span class="req">*</span></label><input class="input" id="g_grades" placeholder="comma separated, e.g. 3,4,5" value="${esc((game?.eligible_grades||[]).join(', '))}"/></div>
-        <div class="field" id="g_teamsize_wrap"><label>Team size (per house)</label><input class="input" type="number" min="1" id="g_teamsize" value="${game?.team_size??''}"/></div>
+        <div class="field" id="g_teamsize_wrap"><label id="g_teamsize_label">Team size (per house)</label><input class="input" type="number" min="1" id="g_teamsize" value="${game?.team_size??''}"/></div>
         <div class="field"><label>Counts toward result</label><label class="switch" style="margin-top:6px;"><input type="checkbox" id="g_counts" ${game?(game.counts_for_result?'checked':''):'checked'}/><span class="track"></span></label></div>
       </div>`,
     footHtml:`<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="saveBtn">${isEdit?'Save changes':'Add game'}</button>`,
     onMount:()=>{
       const typeSel = document.getElementById('g_type');
       const teamWrap = document.getElementById('g_teamsize_wrap');
-      function syncTeam(){ teamWrap.style.display = typeSel.value==='Team' ? '' : 'none'; }
+      const teamLabel = document.getElementById('g_teamsize_label');
+      function syncTeam(){
+        const isTeam = typeSel.value==='Team';
+        const isGrouped = typeSel.value==='Grouped';
+        teamWrap.style.display = (isTeam||isGrouped) ? '' : 'none';
+        teamLabel.textContent = isGrouped ? 'Group size (students per group)' : 'Team size (per house)';
+      }
       typeSel.addEventListener('change', syncTeam); syncTeam();
       document.getElementById('cancelBtn').onclick = closeModal;
       document.getElementById('saveBtn').onclick = async ()=>{
@@ -1317,10 +1366,10 @@ function openGameModal(game){
           eligible_grades: document.getElementById('g_grades').value.split(',').map(s=>s.trim()).filter(Boolean),
           gender: document.getElementById('g_gender').value,
           counts_for_result: document.getElementById('g_counts').checked,
-          team_size: game_type==='Team' ? (Number(document.getElementById('g_teamsize').value)||null) : null,
+          team_size: (game_type==='Team'||game_type==='Grouped') ? (Number(document.getElementById('g_teamsize').value)||null) : null,
         };
         if(!payload.name || !payload.category_label || !payload.eligible_grades.length){ showToast('Name, category and at least one eligible grade are required','error'); return; }
-        if(payload.game_type==='Team' && !payload.team_size){ showToast('Team games need a team size','error'); return; }
+        if((payload.game_type==='Team'||payload.game_type==='Grouped') && !payload.team_size){ showToast('Team and Grouped games need a size','error'); return; }
         const btn = document.getElementById('saveBtn'); btn.disabled=true; btn.textContent='Saving…';
         const q = isEdit ? sb.from('games').update(payload).eq('id', game.id) : sb.from('games').insert(payload);
         const { error } = await q;
@@ -1367,6 +1416,7 @@ async function renderParticipations(){
 
   await fetchRosterCounts();
   drawRosterGrid();
+  await renderOrphanGroups();
   await drawPartsTable();
 }
 function drawRosterGrid(){
@@ -1386,14 +1436,14 @@ function drawRosterGrid(){
   document.getElementById('rosterGrid').innerHTML = cards.length ? cards.join('') : `<p class="cell-sub">No team games yet.</p>`;
 }
 async function drawPartsTable(){
-  document.getElementById('partsBody').innerHTML = `<tr><td colspan="7"><div class="loader"><div class="spin"></div></div></td></tr>`;
+  document.getElementById('partsBody').innerHTML = `<tr><td colspan="8"><div class="loader"><div class="spin"></div></div></td></tr>`;
   await fetchParticipationsPage();
   const rows = state.partsPage.rows;
   document.getElementById('partsDesc').textContent = state.role==='admin'
     ? `${state.partsPage.total} records match these filters.`
     : `${state.partsPage.total} records for ${state.house}.`;
   const body = document.getElementById('partsBody');
-  if(!rows.length){ body.innerHTML = `<tr><td colspan="7"><div class="empty-state">${icon('empty')}<div class="t">No participations found</div></div></td></tr>`; }
+  if(!rows.length){ body.innerHTML = `<tr><td colspan="8"><div class="empty-state">${icon('empty')}<div class="t">No participations found</div></div></td></tr>`; }
   else {
     body.innerHTML = rows.map(p=>`<tr>
       <td><b>${esc(p.students?.name||'Unknown')}</b></td>
@@ -1401,6 +1451,7 @@ async function drawPartsTable(){
       <td><span class="pill ${housePillClass(p.house)}">${esc(p.house)}</span></td>
       <td>${esc(p.games?.name||'Unknown')}<div class="cell-sub">${esc(p.games?.category_label||'')}</div></td>
       <td><span class="chip">${esc(p.games?.game_type||'—')}</span></td>
+      <td class="cell-sub">${p.group_id ? esc(p.group_label || ('Group '+String(p.group_id).slice(0,4))) : '—'}</td>
       <td class="cell-sub">${fmtDate(p.created_at)}</td>
       <td class="actions"><button class="icon-btn" data-del-part="${p.id}">${icon('trash')}</button></td>
     </tr>`).join('');
@@ -1435,14 +1486,18 @@ function isStudentEligibleForGame(student, game){
 /* =======================================================================
    STUDENT-WISE participation recording
    Search a student, see every game they're eligible for (segregated by
-   type), check/uncheck, save. Caps (max individual/team games, team_size
-   per house) are enforced live as checkboxes are toggled.
+   type), check/uncheck, save. Caps (max individual/team/grouped games,
+   team_size per house, group_size per group) are enforced live as
+   checkboxes/radios are toggled.
 ======================================================================= */
 function openStudentWiseModal(){
   let student = null;
-  let checked = new Set();   // game ids currently checked in the UI
-  let initial = new Set();   // game ids the student was already in, on load
-  let houseTeamCounts = {};  // game_id -> current count of that game's roster for the student's house
+  let checked = new Set();        // game ids currently checked in the UI (Individual + Team + Grouped)
+  let initial = new Set();        // game ids the student was already in, on load
+  let houseTeamCounts = {};       // game_id -> current count of that game's roster for the student's house
+  let groupsByGame = {};          // gameId -> { group_id: { group_id, group_label, members:[{id,name}] } }
+  let groupChoice = {};           // gameId -> { groupId, label, isNew }
+  let initialGroupChoice = {};    // gameId -> groupId the student started in (or null)
 
   openModal({
     title: 'Record participation — by student',
@@ -1478,7 +1533,7 @@ function openStudentWiseModal(){
         document.getElementById('spw_area').innerHTML = `<div class="loader"><div class="spin"></div></div>`;
         saveBtn.disabled = true;
         const [partsRes, houseRes] = await Promise.all([
-          sb.from('participations').select('id,game_id').eq('student_id', student.id),
+          sb.from('participations').select('id,game_id,group_id').eq('student_id', student.id),
           sb.from('participations').select('game_id').eq('house', student.house || '__none__'),
         ]);
         if(partsRes.error) showToast(errMsg(partsRes.error),'error');
@@ -1487,6 +1542,37 @@ function openStudentWiseModal(){
         checked = new Set(initial);
         houseTeamCounts = {};
         (houseRes.data||[]).forEach(r=>{ houseTeamCounts[r.game_id] = (houseTeamCounts[r.game_id]||0)+1; });
+
+        const myGroupIdByGame = {};
+        (partsRes.data||[]).forEach(p=>{ if(p.group_id) myGroupIdByGame[p.game_id]=p.group_id; });
+
+        const groupedGames = state.games.filter(g=>g.game_type==='Grouped' && isStudentEligibleForGame(student, g));
+        groupsByGame = {};
+        groupChoice = {};
+        initialGroupChoice = {};
+
+        if(groupedGames.length && student.house){
+          const gIds = groupedGames.map(g=>g.id);
+          const { data: gData, error: gErr } = await sb.from('participations')
+            .select('game_id,group_id,group_label,student_id,students(name)')
+            .in('game_id', gIds)
+            .eq('house', student.house);
+          if(gErr) showToast(errMsg(gErr),'error');
+          (gData||[]).forEach(row=>{
+            if(!row.group_id) return;
+            if(!groupsByGame[row.game_id]) groupsByGame[row.game_id] = {};
+            const bucket = groupsByGame[row.game_id];
+            if(!bucket[row.group_id]) bucket[row.group_id] = { group_id: row.group_id, group_label: row.group_label, members: [] };
+            if(row.group_label && !bucket[row.group_id].group_label) bucket[row.group_id].group_label = row.group_label;
+            bucket[row.group_id].members.push({ id: row.student_id, name: row.students?.name || '—' });
+          });
+        }
+        groupedGames.forEach(g=>{
+          const gid = myGroupIdByGame[g.id] || null;
+          groupChoice[g.id] = gid ? { groupId: gid, label:'', isNew:false } : { groupId:null, label:'', isNew:false };
+          initialGroupChoice[g.id] = gid;
+        });
+
         render();
       }
 
@@ -1494,10 +1580,13 @@ function openStudentWiseModal(){
         const games = state.games.filter(g=>isStudentEligibleForGame(student, g));
         const indiv = games.filter(g=>g.game_type==='Individual');
         const team = games.filter(g=>g.game_type==='Team');
+        const grouped = games.filter(g=>g.game_type==='Grouped');
         const maxIndiv = state.settings?.max_individual_games ?? 0;
         const maxTeam = state.settings?.max_team_games ?? 0;
+        const maxGrouped = state.settings?.max_grouped_games ?? 0;
         const checkedIndivCount = [...checked].filter(id=>gameById(id)?.game_type==='Individual').length;
         const checkedTeamCount = [...checked].filter(id=>gameById(id)?.game_type==='Team').length;
+        const checkedGroupedCount = [...checked].filter(id=>gameById(id)?.game_type==='Grouped').length;
 
         function rowHtml(g){
           const isChecked = checked.has(g.id);
@@ -1516,6 +1605,39 @@ function openStudentWiseModal(){
           </label>`;
         }
 
+        function groupedBlockHtml(g){
+          const myChoice = groupChoice[g.id] || { groupId:null, label:'', isNew:false };
+          const bucket = groupsByGame[g.id] || {};
+          const existingGroups = Object.values(bucket);
+          const atCap = !checked.has(g.id) && checkedGroupedCount>=maxGrouped;
+          const optionsHtml = existingGroups.map(group=>{
+            const isMine = myChoice.groupId===group.group_id && !myChoice.isNew;
+            const full = group.members.length >= g.team_size && !isMine;
+            const names = group.members.map(m=>esc(m.name)).join(', ') || '—';
+            const rowDisabled = (full && !isMine) || (atCap && !isMine);
+            return `<label class="check-row ${rowDisabled?'disabled':''}">
+              <input type="radio" name="spw_grp_${g.id}" value="${esc(group.group_id)}" ${isMine?'checked':''} ${rowDisabled?'disabled':''} data-gid="${g.id}" data-mode="existing"/>
+              <span class="rname">${esc(group.group_label || ('Group '+group.group_id.slice(0,4)))} <span class="cell-sub">${group.members.length}/${g.team_size} · ${names}</span></span>
+              ${full && !isMine ? `<span class="pill pill-bad">Full</span>` : (isMine?`<span class="pill pill-good">${icon('check')} Your group</span>`:'')}
+            </label>`;
+          }).join('');
+          const isNewSelected = !!myChoice.isNew;
+          const noneSelected = !myChoice.groupId && !myChoice.isNew;
+          return `<div class="pw-list" style="margin-bottom:8px;">
+            <div style="padding:4px 2px 8px;font-weight:700;font-size:13px;">${esc(g.name)} <span class="cell-sub" style="font-weight:600;">${esc(g.category_label)} · ${esc(g.gender)} · groups of ${g.team_size}</span></div>
+            ${optionsHtml}
+            <label class="check-row ${(atCap && !isNewSelected)?'disabled':''}">
+              <input type="radio" name="spw_grp_${g.id}" value="__new__" ${isNewSelected?'checked':''} ${(atCap && !isNewSelected)?'disabled':''} data-gid="${g.id}" data-mode="new"/>
+              <span class="rname">Start a new group</span>
+            </label>
+            ${isNewSelected?`<div class="field" style="padding-left:28px;margin-top:-2px;"><input class="input" type="text" placeholder="Group name (optional)" id="spw_grp_label_${g.id}" value="${esc(myChoice.label||'')}"/></div>`:''}
+            <label class="check-row">
+              <input type="radio" name="spw_grp_${g.id}" value="__none__" ${noneSelected?'checked':''} data-gid="${g.id}" data-mode="none"/>
+              <span class="rname">Not in this game</span>
+            </label>
+          </div>`;
+        }
+
         document.getElementById('spw_area').innerHTML = `
           <div class="pw-info"><b>${esc(student.name)}</b> <span class="cell-sub">· ${esc(student.class)} (Grade ${esc(student.grade)}) · <span class="pill ${housePillClass(student.house)}" style="padding:1px 7px;">${esc(student.house||'—')}</span> · ${esc(student.gender||'—')}</span></div>
           <div class="pw-section">
@@ -1525,6 +1647,10 @@ function openStudentWiseModal(){
           <div class="pw-section">
             <div class="pw-section-head"><h4>Team games</h4><span class="cell-sub num">${checkedTeamCount} / ${maxTeam}</span></div>
             <div class="pw-list">${team.length?team.map(rowHtml).join(''):'<p class="cell-sub">No team games this student is eligible for.</p>'}</div>
+          </div>
+          <div class="pw-section">
+            <div class="pw-section-head"><h4>Grouped games</h4><span class="cell-sub num">${checkedGroupedCount} / ${maxGrouped}</span></div>
+            ${grouped.length?grouped.map(groupedBlockHtml).join(''):'<p class="cell-sub">No grouped games this student is eligible for.</p>'}
           </div>
         `;
         document.getElementById('spw_area').querySelectorAll('input[type=checkbox]').forEach(cb=>{
@@ -1541,6 +1667,28 @@ function openStudentWiseModal(){
             render();
           });
         });
+        document.getElementById('spw_area').querySelectorAll('input[type=radio]').forEach(rb=>{
+          rb.addEventListener('change', ()=>{
+            const gid = rb.getAttribute('data-gid');
+            const mode = rb.getAttribute('data-mode');
+            if(mode==='none'){
+              checked.delete(gid);
+              groupChoice[gid] = { groupId:null, label:'', isNew:false };
+            } else if(mode==='new'){
+              checked.add(gid);
+              const prev = groupChoice[gid];
+              groupChoice[gid] = { groupId: (prev && prev.isNew ? prev.groupId : crypto.randomUUID()), label:'', isNew:true };
+            } else {
+              checked.add(gid);
+              groupChoice[gid] = { groupId: rb.value, label:'', isNew:false };
+            }
+            render();
+          });
+        });
+        document.getElementById('spw_area').querySelectorAll('[id^="spw_grp_label_"]').forEach(inp=>{
+          const gid = inp.id.replace('spw_grp_label_','');
+          inp.addEventListener('input', ()=>{ if(groupChoice[gid]) groupChoice[gid].label = inp.value; });
+        });
         saveBtn.disabled = false;
       }
 
@@ -1548,15 +1696,37 @@ function openStudentWiseModal(){
         if(!student){ showToast('Pick a student first','error'); return; }
         const toAdd = [...checked].filter(id=>!initial.has(id));
         const toRemove = [...initial].filter(id=>!checked.has(id));
+        // A Grouped game the student stays checked into, but whose group
+        // changed, is a remove-then-add so the new group_id takes effect.
+        [...checked].filter(id=>initial.has(id)).forEach(id=>{
+          const g = gameById(id);
+          if(g?.game_type==='Grouped'){
+            const prevGroup = initialGroupChoice[id] || null;
+            const nowGroup = (groupChoice[id] && groupChoice[id].groupId) || null;
+            if(prevGroup !== nowGroup){
+              toRemove.push(id);
+              toAdd.push(id);
+            }
+          }
+        });
         if(!toAdd.length && !toRemove.length){ showToast('No changes to save','info'); closeModal(); return; }
         saveBtn.disabled = true; saveBtn.textContent='Saving…';
-                let ok = true;
+        let ok = true;
         if(toRemove.length){
           const { error } = await sb.from('participations').delete().eq('student_id', student.id).in('game_id', toRemove);
           if(error){ showToast(errMsg(error),'error'); ok=false; }
         }
         if(ok && toAdd.length){
-          const rows = toAdd.map(gid=>({ student_id: student.id, game_id: gid, recorded_by: state.userId }));
+          const rows = toAdd.map(gid=>{
+            const g = gameById(gid);
+            const row = { student_id: student.id, game_id: gid, recorded_by: state.userId };
+            if(g?.game_type==='Grouped'){
+              const choice = groupChoice[gid];
+              row.group_id = (choice && choice.groupId) || crypto.randomUUID();
+              row.group_label = (choice && choice.label) || null;
+            }
+            return row;
+          });
           const { error } = await sb.from('participations').insert(rows);
           if(error){ showToast(errMsg(error),'error'); ok=false; }
         }
@@ -1575,15 +1745,27 @@ function openStudentWiseModal(){
    Pick a game, see every eligible student (own house for housemasters,
    optionally filtered by house for admins), check/uncheck, save. Caps
    are enforced live, same as the student-wise view.
+
+   For a Grouped game this view switches to a groups manager instead:
+   existing groups per house are shown as cards (with a remove-member
+   and a disband-group action), and a "start a new group" panel lets you
+   pick exactly team_size ungrouped, eligible students and create a
+   group — applied immediately rather than through the bulk Save button.
 ======================================================================= */
 function openGameWiseModal(){
   let game = null;
   let houseFilter = '';
   let students = [];
-  let checked = new Set();     // student ids currently checked for this game
-  let initial = new Set();     // student ids already in this game, on load
+  let checked = new Set();     // student ids currently checked for this game (Individual/Team only)
+  let initial = new Set();     // student ids already in this game, on load (Individual/Team only)
   let houseCounts = {};        // house -> current roster count for this game (team games)
-  let otherCounts = {};        // student_id -> { individual, team } counts in OTHER games
+  let otherCounts = {};        // student_id -> { individual, team, grouped } counts in OTHER games
+
+  // Grouped-game-only state
+  let groupsByHouse = {};      // house -> { group_id: { label, members:[{id,name}] } }
+  let newGroupHouse = '';
+  let newGroupSelection = new Set();
+  let newGroupLabel = '';
 
   openModal({
     title: 'Record participation — by game',
@@ -1634,28 +1816,162 @@ function openGameWiseModal(){
 
         const ids = students.map(s=>s.id);
         const [partsForGameRes, otherPartsRes] = await Promise.all([
-          sb.from('participations').select('student_id,house').eq('game_id', game.id),
+          sb.from('participations').select('student_id,house,group_id,group_label').eq('game_id', game.id),
           ids.length ? sb.from('participations').select('student_id,game_id,games(game_type)').in('student_id', ids) : Promise.resolve({data:[]}),
         ]);
         const partsForGame = partsForGameRes.data || [];
         initial = new Set(partsForGame.map(p=>p.student_id));
         checked = new Set(initial);
         houseCounts = {};
-        partsForGame.forEach(p=>{ houseCounts[p.house] = (houseCounts[p.house]||0)+1; });
+        groupsByHouse = {};
+        partsForGame.forEach(p=>{
+          houseCounts[p.house] = (houseCounts[p.house]||0)+1;
+          if(game.game_type==='Grouped' && p.group_id){
+            if(!groupsByHouse[p.house]) groupsByHouse[p.house] = {};
+            if(!groupsByHouse[p.house][p.group_id]) groupsByHouse[p.house][p.group_id] = { label: p.group_label, members: [] };
+            if(p.group_label && !groupsByHouse[p.house][p.group_id].label) groupsByHouse[p.house][p.group_id].label = p.group_label;
+          }
+        });
+        if(game.game_type==='Grouped'){
+          partsForGame.forEach(p=>{
+            if(!p.group_id) return;
+            const s = students.find(x=>String(x.id)===String(p.student_id));
+            groupsByHouse[p.house][p.group_id].members.push({ id:p.student_id, name: s?s.name:'(outside current filter)' });
+          });
+        }
+        newGroupHouse = state.role==='admin' ? (houseFilter || HOUSE_NAMES[0]) : state.house;
+        newGroupSelection = new Set();
+        newGroupLabel = '';
 
         otherCounts = {};
         (otherPartsRes.data||[]).forEach(r=>{
           if(r.game_id === game.id) return;
-          if(!otherCounts[r.student_id]) otherCounts[r.student_id] = { individual:0, team:0 };
+          if(!otherCounts[r.student_id]) otherCounts[r.student_id] = { individual:0, team:0, grouped:0 };
           const t = r.games?.game_type;
           if(t==='Individual') otherCounts[r.student_id].individual++;
           else if(t==='Team') otherCounts[r.student_id].team++;
+          else if(t==='Grouped') otherCounts[r.student_id].grouped++;
         });
 
         render();
       }
 
+      function renderGroupedView(){
+        saveBtn.classList.add('hidden');
+        const area = document.getElementById('gw_area');
+        const maxGrouped = state.settings?.max_grouped_games ?? 0;
+        const housesShown = state.role==='admin' ? (houseFilter?[houseFilter]:HOUSE_NAMES) : [state.house];
+
+        const existingHtml = housesShown.map(h=>{
+          const groups = groupsByHouse[h] || {};
+          const cards = Object.entries(groups).map(([gid, grp])=>{
+            const chips = grp.members.map(m=>`<span class="group-chip">${esc(m.name)}<button data-remove-member="${m.id}" title="Remove from group">${icon('close')}</button></span>`).join('');
+            return `<div class="group-card">
+              <div class="top"><span>${esc(grp.label || ('Group '+gid.slice(0,4)))} <span class="cell-sub">${grp.members.length}/${game.team_size}</span></span>
+              <button class="icon-btn btn-sm" data-delete-group="${gid}" data-house="${esc(h)}" title="Disband group">${icon('trash')}</button></div>
+              <div class="group-members">${chips || '<span class="cell-sub">No members</span>'}</div>
+            </div>`;
+          }).join('');
+          return `<div style="margin-bottom:10px;">
+            <div class="cell-sub" style="font-weight:700;margin-bottom:6px;"><span class="pill ${housePillClass(h)}" style="padding:1px 7px;">${esc(h)}</span></div>
+            ${cards || '<p class="cell-sub">No groups yet in this house.</p>'}
+          </div>`;
+        }).join('');
+
+        const candidateHouse = newGroupHouse || housesShown[0] || '';
+        const assignedIds = new Set();
+        Object.values(groupsByHouse).forEach(byGroup=>Object.values(byGroup).forEach(grp=>grp.members.forEach(m=>assignedIds.add(String(m.id)))));
+        const candidates = students.filter(s=>s.house===candidateHouse && !assignedIds.has(String(s.id)));
+
+        const houseSelectHtml = state.role==='admin'
+          ? `<select class="select" id="gw_new_house" style="max-width:160px;">${HOUSE_NAMES.map(h=>`<option value="${h}" ${h===candidateHouse?'selected':''}>${h}</option>`).join('')}</select>`
+          : `<span class="pill ${housePillClass(candidateHouse)}">${esc(candidateHouse)}</span>`;
+
+        const candidateRows = candidates.map(s=>{
+          const c = otherCounts[s.id] || { grouped:0 };
+          const isSel = newGroupSelection.has(String(s.id));
+          const capReached = !isSel && c.grouped>=maxGrouped;
+          const full = !isSel && newGroupSelection.size>=game.team_size;
+          const disabled = capReached || full;
+          return `<label class="check-row ${disabled?'disabled':''}">
+            <input type="checkbox" data-candidate="${s.id}" ${isSel?'checked':''} ${disabled?'disabled':''}/>
+            <span class="rname">${esc(s.name)} <span class="cell-sub">${esc(s.class)} (Grade ${esc(s.grade)})</span></span>
+            ${capReached?`<span class="pill pill-bad">At ${maxGrouped}-game grouped limit</span>`:''}
+          </label>`;
+        }).join('');
+
+        area.innerHTML = `
+          <div class="pw-info"><b>${esc(game.name)}</b> <span class="cell-sub">· ${esc(game.category_label)} · ${esc(game.gender)} · groups of ${game.team_size}</span></div>
+          <div class="pw-section-head"><h4>Existing groups</h4></div>
+          ${existingHtml}
+          <div class="pw-section-head" style="margin-top:4px;"><h4>Start a new group</h4>${houseSelectHtml}</div>
+          <div class="pw-list" style="max-height:260px;">${candidates.length?candidateRows:'<p class="cell-sub">No eligible, ungrouped students in this house.</p>'}</div>
+          <div class="field" style="margin-top:8px;"><input class="input" type="text" id="gw_new_label" placeholder="Group name (optional)" value="${esc(newGroupLabel)}"/></div>
+          <div style="margin-top:8px;"><button class="btn btn-sm" id="gw_create_group" ${newGroupSelection.size!==game.team_size?'disabled':''}>Create group (${newGroupSelection.size}/${game.team_size} selected)</button></div>
+        `;
+
+        const houseSel = document.getElementById('gw_new_house');
+        if(houseSel) houseSel.addEventListener('change', e=>{ newGroupHouse = e.target.value; newGroupSelection = new Set(); renderGroupedView(); });
+        area.querySelectorAll('[data-candidate]').forEach(cb=>{
+          cb.addEventListener('change', ()=>{
+            const sid = cb.getAttribute('data-candidate');
+            if(cb.checked) newGroupSelection.add(sid); else newGroupSelection.delete(sid);
+            renderGroupedView();
+          });
+        });
+        const labelInput = document.getElementById('gw_new_label');
+        if(labelInput) labelInput.addEventListener('input', ()=>{ newGroupLabel = labelInput.value; });
+        area.querySelectorAll('[data-remove-member]').forEach(b=>{
+          b.addEventListener('click', async ()=>{
+            const sid = b.getAttribute('data-remove-member');
+            const { error } = await sb.from('participations').delete().eq('game_id', game.id).eq('student_id', sid);
+            if(error){ showToast(errMsg(error),'error'); return; }
+            showToast('Removed from group','success');
+            await loadForGame();
+            await renderParticipations();
+          });
+        });
+        area.querySelectorAll('[data-delete-group]').forEach(b=>{
+          b.addEventListener('click', ()=>{
+            const gid = b.getAttribute('data-delete-group');
+            const h = b.getAttribute('data-house');
+            openModal({
+              title:'Disband group?',
+              bodyHtml:`<p>This removes every student in this group from <b>${esc(game.name)}</b>.</p>`,
+              footHtml:`<button class="btn btn-ghost" id="cancelBtn2">Cancel</button><button class="btn btn-danger" id="confirmBtn2">Disband</button>`,
+              onMount:()=>{
+                document.getElementById('cancelBtn2').onclick = closeModal;
+                document.getElementById('confirmBtn2').onclick = async ()=>{
+                  const { error } = await sb.from('participations').delete().eq('game_id', game.id).eq('group_id', gid).eq('house', h);
+                  if(error){ showToast(errMsg(error),'error'); return; }
+                  showToast('Group disbanded','success');
+                  closeModal();
+                  await loadForGame();
+                  await renderParticipations();
+                };
+              }
+            });
+          });
+        });
+        const createBtn = document.getElementById('gw_create_group');
+        if(createBtn) createBtn.onclick = async ()=>{
+          if(newGroupSelection.size !== game.team_size){ showToast(`Pick exactly ${game.team_size} students`,'error'); return; }
+          createBtn.disabled = true; createBtn.textContent='Creating…';
+          const newGid = crypto.randomUUID();
+          const rows = [...newGroupSelection].map(sid=>({ student_id: sid, game_id: game.id, group_id: newGid, group_label: newGroupLabel.trim()||null, recorded_by: state.userId }));
+          const { error } = await sb.from('participations').insert(rows);
+          createBtn.disabled = false; createBtn.textContent=`Create group (${newGroupSelection.size}/${game.team_size} selected)`;
+          if(error){ showToast(errMsg(error),'error'); return; }
+          showToast('Group created','success');
+          newGroupSelection = new Set(); newGroupLabel='';
+          await loadForGame();
+          await renderParticipations();
+        };
+      }
+
       function render(){
+        if(game && game.game_type==='Grouped'){ renderGroupedView(); return; }
+        saveBtn.classList.remove('hidden');
         const area = document.getElementById('gw_area');
         const prevList = area.querySelector('.pw-list');
         const prevScrollTop = prevList ? prevList.scrollTop : 0;
@@ -1669,7 +1985,7 @@ function openGameWiseModal(){
 
         function rowHtml(s){
           const isChecked = checked.has(s.id);
-          const c = otherCounts[s.id] || { individual:0, team:0 };
+          const c = otherCounts[s.id] || { individual:0, team:0, grouped:0 };
           let disabled=false, reason='';
           if(!isChecked){
             if(game.game_type==='Individual' && c.individual>=maxIndiv){ disabled=true; reason=`At ${maxIndiv}-game individual limit`; }
@@ -1709,7 +2025,7 @@ function openGameWiseModal(){
       }
 
       saveBtn.onclick = async ()=>{
-        if(!game){ showToast('Pick a game first','error'); return; }
+        if(!game || game.game_type==='Grouped') return;
         const toAdd = [...checked].filter(id=>!initial.has(id));
         const toRemove = [...initial].filter(id=>!checked.has(id));
         if(!toAdd.length && !toRemove.length){ showToast('No changes to save','info'); closeModal(); return; }
@@ -1754,12 +2070,14 @@ function renderSettings(){
   if(state.settings){
     document.getElementById('setMaxTeam').value = state.settings.max_team_games;
     document.getElementById('setMaxIndiv').value = state.settings.max_individual_games;
+    document.getElementById('setMaxGrouped').value = state.settings.max_grouped_games;
   }
 }
 document.getElementById('saveSettingsBtn').onclick = async ()=>{
   const payload = {
     max_team_games: Number(document.getElementById('setMaxTeam').value)||0,
     max_individual_games: Number(document.getElementById('setMaxIndiv').value)||0,
+    max_grouped_games: Number(document.getElementById('setMaxGrouped').value)||0,
   };
   const btn = document.getElementById('saveSettingsBtn'); btn.disabled=true; btn.textContent='Saving…';
   const { error } = await sb.from('app_settings').update(payload).eq('id', true);
