@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Meet Participant Lists</title>
+
+    <!-- QR Code generation -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+    <!-- Supabase JS client (official CDN build, replaces the old supabase-crud.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+    <style>
+        /* --- General Styles --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        #main-container {
+            max-width: 210mm; /* A4 Width */
+            margin: 20px auto;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        
+        h1.page-title {
+            text-align: center;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 10px;
+            color: #0056b3;
+        }
+
+        /* --- Game Section --- */
+        .game-section {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            padding: 20mm; /* A4 padding */
+            box-sizing: border-box;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .game-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #004a99;
+        }
+
+        .game-header h3 {
+            margin: 5px 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .game-header p {
+            margin: 5px 0 0;
+            font-style: italic;
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        .print-btn-single {
+            float: right;
+            margin: -15px 0 10px 10px;
+            padding: 8px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .print-btn-single:hover {
+            background-color: #0056b3;
+        }
+
+        /* --- Participant Table --- */
+        .participant-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .participant-table th,
+        .participant-table td {
+            border: 1px solid #000; /* Solid black for print clarity */
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+            font-size: 0.95rem;
+        }
+
+        .participant-table th {
+            background-color: #e9ecef;
+            color: #212529;
+            font-size: 1rem;
+            text-transform: uppercase;
+        }
+
+        /* Sr. No. column */
+        .participant-table th:first-child,
+        .participant-table td:first-child {
+            text-align: center;
+            width: 5%;
+            font-weight: bold;
+        }
+
+        /* --- Participant Entry (Inside Cell) --- */
+        .participant-entry {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px; /* Space between grouped participants */
+        }
+
+        .participant-entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .participant-entry canvas {
+            margin-right: 10px;
+            flex-shrink: 0; /* Prevent QR from shrinking */
+            display: none;
+        }
+
+        .participant-name {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .no-participants {
+            text-align: center;
+            font-style: italic;
+            color: #888;
+            padding: 20px;
+        }
+
+        /* --- Own loading animation (replaces removed dialog.css/dialog.js) --- */
+        .loading-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: #0056b3;
+            gap: 16px;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #d8e6f7;
+            border-top-color: #0056b3;
+            border-radius: 50%;
+            animation: loading-spin 0.8s linear infinite;
+        }
+
+        .loading-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        @keyframes loading-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-box {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px 25px;
+            background: #fdecea;
+            border: 1px solid #f5c2c0;
+            border-radius: 8px;
+            color: #842029;
+            text-align: center;
+        }
+
+        /* --- Print Styles --- */
+        @media print {
+    body {
+        background-color: #ffffff;
+        margin: 0;
+        padding: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* 1. Reduce Page Margins to use more width/height of the paper */
+    @page {
+        size: A4;
+        margin: 6mm 8mm; /* Top/Bottom: 6mm, Left/Right: 8mm */
+    }
+
+    #main-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Hide the main page title and buttons */
+    h1.page-title,
+    .print-btn-single {
+        display: none;
+    }
+
+    /* --- COMPACT GAME SECTION --- */
+    .game-section {
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        width: 100% !important;
+        margin: 0;
+        padding: 0;
+        
+        /* Logic: Try to keep together, break if massive */
+        page-break-inside: avoid;
+        break-inside: avoid;
+
+        /* Visual separation: distinct but thin line */
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed #999;
+    }
+
+    .game-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    /* --- OPTIMIZED HEADER --- */
+    .game-header {
+        text-align: left; /* Left align saves vertical visual flow */
+        margin-bottom: 5px; /* Drastically reduced from 20px */
+        padding-bottom: 5px;
+        border-bottom: 1px solid #000;
+        
+        /* Glue header to table */
+        page-break-after: avoid;
+        break-after: avoid;
+        
+        /* Flexbox to put Title and Info on one line (Saves massive space) */
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+
+    /* Hide the repetitive "Participant List" H2 to save space */
+    .game-header h2 {
+        display: none;
+    }
+
+    /* Make the Game Name prominent but compact */
+    .game-header h3 {
+        margin: 0;
+        font-size: 12pt; /* Reduced from 1.5rem */
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    /* Compact the metadata (Class, Gender, Type) */
+    .game-header p {
+        margin: 0;
+        font-size: 9pt;
+        color: #000; /* Black for better contrast */
+    }
+
+    /* --- COMPACT TABLE --- */
+    .participant-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9pt; /* Reduced from 10pt */
+        margin-top: 5px;
+    }
+
+    .participant-table th {
+        background-color: #f0f0f0 !important; /* Light grey for print contrast */
+        color: #000;
+        font-weight: bold;
+        text-align: left;
+        padding: 3px 5px; /* Tighter padding */
+        font-size: 8pt; /* Headers can be smaller */
+        border: 1px solid #000;
+    }
+
+    .participant-table td {
+        border: 1px solid #000;
+        padding: 3px 5px; /* Reduced from 6px */
+        vertical-align: top;
+    }
+
+    /* Ensure rows don't split across pages */
+    tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    /* --- COMPACT CELL CONTENT --- */
+    .participant-name {
+        font-size: 9pt;
+        line-height: 1.2; /* Tighter line height */
+    }
+
+    .participant-entry {
+        /* Reduce gap between students in the same cell (e.g., grouped games) */
+        margin-bottom: 2px; 
+    }
+    
+    .participant-entry:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Optional: Hide QR code canvas container to ensure it takes 0 space if empty */
+    .participant-entry canvas {
+        display: none; 
+    }
+
+    /* --- SINGLE PRINT LOGIC --- */
+    body.printing-single .game-section {
+        display: none;
+    }
+    body.printing-single .game-section.show-print {
+        display: block;
+        page-break-inside: auto;
+        break-inside: auto;
+        border-bottom: none;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+    <div id="main-container">
+        <h1 class="page-title">Annual Sports Meet 2025-26</h1>
+        </div>
+
+    <script>
+        // ================================================================
+        // SUPABASE CLIENT SETUP
+        // Replaces the removed https://myjvp.in/commons/supabase-crud.js
+        // ================================================================
+        const SUPABASE_URL = 'https://osnrjfpajmiedijkyseu.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_BwTM2Y3Yo6RfWMK9n6B9Iw_lmtkWcL_';
+
+        // `supabase` here is the global exposed by the CDN UMD bundle.
+        // persistSession/autoRefreshToken default to true, so if the admin/
+        // housemaster is already signed in elsewhere on this site, that
+        // session is reused automatically (Supabase stores it in localStorage).
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // --- 1. DATA (fetched from Supabase database) ---
+        let participants = [];
+
+        // --- 2. CONFIGURATION ---
+        const qrCodeSize = 80; // Size in pixels for the QR code canvas
+        const houses = ["Ruby", "Emerald", "Sapphire", "Topaz"];
+
+        // --- 3. HELPER FUNCTIONS ---
+
+        /**
+         * Shows a simple, self-contained loading animation inside the
+         * container (replaces the removed showProcessingDialog/dialog.css).
+         */
+        function renderLoading(container, message) {
+            container.innerHTML = `
+                <h1 class="page-title">Annual Sports Meet 2025-26</h1>
+                <div class="loading-wrap">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">${message}</div>
+                </div>
+            `;
+        }
+
+        /**
+         * Shows an error message inside the container.
+         */
+        function renderError(container, message) {
+            container.innerHTML = `
+                <h1 class="page-title">Annual Sports Meet 2025-26</h1>
+                <div class="error-box">${message}</div>
+            `;
+        }
+
+        /**
+         * Formats a single participant object into an HTML string.
+         */
+        function formatParticipantCell(participant) {
+            if (!participant || !participant.student_name) {
+                return ''; // Return empty string for blank cells
+            }
+            
+            // Use access_token as data attribute to find canvas later
+            return `
+                <div class="participant-entry">
+                  <canvas class="qr-canvas" data-token="${participant.access_token}"></canvas>
+                  <div class="participant-name">
+                    ${participant.student_name} (${participant.student_class})
+                  </div>
+                </div>
+            `;
+        }
+        
+        /**
+         * Formats an array of participants (a group) into an HTML string.
+         */
+        function formatGroupCell(group) {
+            if (!group || group.length === 0) {
+                return ''; // Return empty string for blank cells
+            }
+            // Map each participant in the group to their cell format and join
+            return group.map(formatParticipantCell).join('');
+        }
+
+        /**
+         * Attaches a "print this list" event handler to a button.
+         */
+        function addPrintHandler(button) {
+            button.addEventListener('click', () => {
+                const sectionToPrint = button.closest('.game-section');
+                
+                // Add classes to body and the specific section
+                document.body.classList.add('printing-single');
+                sectionToPrint.classList.add('show-print');
+                
+                window.print(); // Trigger print dialog
+            });
+        }
+        
+        /**
+         * Cleans up print-specific classes after printing is done or cancelled.
+         */
+        window.onafterprint = () => {
+            document.body.classList.remove('printing-single');
+            const printedSection = document.querySelector('.game-section.show-print');
+            if (printedSection) {
+                printedSection.classList.remove('show-print');
+            }
+        };
+
+        // --- 4. CORE LOGIC ---
+
+        /**
+         * Fetches participants from the NEW schema (games / participations /
+         * students tables) and reshapes them into the exact flat row format
+         * the old get_sport_participants() RPC used to return, so none of
+         * the grouping/table-building logic below needs to change:
+         *   { student_name, student_class, student_house, game_name,
+         *     class_category, gender_filter, game_type,
+         *     participant_group_id, access_token }
+         *
+         * Games with zero participants are still included (one row with
+         * null student fields), matching the old LEFT JOIN behaviour.
+         */
+        async function fetchSportParticipants() {
+            // Every game, even ones nobody has signed up for yet
+            const { data: games, error: gamesError } = await supabaseClient
+                .from('games')
+                .select('id, name, category_label, gender, game_type');
+
+            if (gamesError) throw gamesError;
+
+            // Every participation row, with the student's name/class/token
+            // joined in. `house` comes from participations.house, which the
+            // validate_participation() trigger always forces to equal the
+            // student's own house.
+            const { data: parts, error: partsError } = await supabaseClient
+                .from('participations')
+                .select(`
+                    game_id,
+                    house,
+                    group_id,
+                    student:students ( name, class, access_token )
+                `);
+
+            if (partsError) throw partsError;
+
+            // Index participations by game_id
+            const partsByGame = {};
+            for (const p of parts) {
+                if (!partsByGame[p.game_id]) partsByGame[p.game_id] = [];
+                partsByGame[p.game_id].push(p);
+            }
+
+            const rows = [];
+            for (const g of games) {
+                const gameParts = partsByGame[g.id] || [];
+
+                if (gameParts.length === 0) {
+                    // Keep the game visible with an empty roster, same as
+                    // the old LEFT JOIN did.
+                    rows.push({
+                        student_name: null,
+                        student_class: null,
+                        student_house: null,
+                        game_name: g.name,
+                        class_category: g.category_label,
+                        gender_filter: g.gender,
+                        game_type: g.game_type,
+                        participant_group_id: null,
+                        access_token: null
+                    });
+                    continue;
+                }
+
+                for (const p of gameParts) {
+                    rows.push({
+                        student_name: p.student ? p.student.name : null,
+                        student_class: p.student ? p.student.class : null,
+                        student_house: p.house,
+                        game_name: g.name,
+                        class_category: g.category_label,
+                        gender_filter: g.gender,
+                        game_type: g.game_type,
+                        participant_group_id: p.group_id,
+                        access_token: p.student ? p.student.access_token : null
+                    });
+                }
+            }
+
+            return rows;
+        }
+
+        /**
+         * Main function to generate all participant lists.
+         */
+        async function generateAllLists() {
+            const container = document.getElementById('main-container');
+            renderLoading(container, 'Loading lists\u2026');
+
+            // The new schema's RLS only lets a signed-in admin/housemaster
+            // read students/participations, so make sure there is an
+            // active session before querying (old schema allowed anon
+            // reads, the new one does not).
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                renderError(container, 'You need to be signed in as an admin or housemaster to view participant lists. Please log in and try again.');
+                return;
+            }
+
+            try {
+                participants = await fetchSportParticipants();
+            } catch (err) {
+                console.error(err);
+                renderError(container, 'Could not load participant data: ' + (err.message || 'Unknown error'));
+                return;
+            }
+
+            // Step 1: Group participants by game
+            const games = {};
+            for (const p of participants) {
+                // Unique key for each game
+                const gameKey = `${p.game_name}_${p.class_category}_${p.gender_filter}`;
+                
+                if (!games[gameKey]) {
+                    games[gameKey] = {
+                        game_name: p.game_name,
+                        class_category: p.class_category,
+                        gender_filter: p.gender_filter,
+                        game_type: p.game_type,
+                        participants: { Ruby: [], Emerald: [], Sapphire: [], Topaz: [] }
+                    };
+                }
+                
+                // Only add participants who have a name (i.e., not null)
+                if (p.student_name && p.student_house) {
+                    games[gameKey].participants[p.student_house].push(p);
+                }
+            }
+            
+            // Clear loading message
+            container.innerHTML = '<h1 class="page-title">Annual Sports Meet - Participant Lists</h1>';
+
+    // Step 2: Create a table for each game
+    
+    // Convert the object values to an array
+    const sortedGames = Object.values(games);
+    
+    // Sort the array first alphabetically by game_name and then by class
+        sortedGames.sort((a, b) => {
+        // First sort by Game Name
+        const nameComparison = a.game_name.localeCompare(b.game_name);
+        
+        // If Game Names are the same, sort by Class Category
+        if (nameComparison === 0) {
+            return a.class_category.localeCompare(b.class_category);
+        }
+        
+        return nameComparison;
+    });
+
+
+    // Iterate through the sorted list
+    for (const game of sortedGames) {
+        const tableHtml = createGameTable(game);
+        container.insertAdjacentHTML('beforeend', tableHtml);
+    }
+
+            
+            // Step 3: Add event listeners to all new print buttons
+            document.querySelectorAll('.print-btn-single').forEach(addPrintHandler);
+
+            // Step 4: Render all QR codes
+            //renderAllQRCodes();
+        }
+
+        /**
+         * Creates the HTML string for a single game's section and table.
+         */
+        function createGameTable(game) {
+            let tableBodyHtml = '';
+            let maxRows = 0;
+            let processedData = { Ruby: [], Emerald: [], Sapphire: [], Topaz: [] };
+            
+            if (game.game_type === 'Individual' || game.game_type === 'Team') {
+                // Data is already in the right format
+                processedData = game.participants;
+                maxRows = Math.max(...houses.map(h => processedData[h].length));
+                
+            } else if (game.game_type === 'Grouped') {
+                // Need to group participants by participant_group_id within each house
+                for (const house of houses) {
+                    const groups = {};
+                    for (const p of game.participants[house]) {
+                        if (!groups[p.participant_group_id]) {
+                            groups[p.participant_group_id] = [];
+                        }
+                        groups[p.participant_group_id].push(p);
+                    }
+                    processedData[house] = Object.values(groups); // Now an array of arrays
+                }
+                maxRows = Math.max(...houses.map(h => processedData[h].length));
+            }
+
+            // Build the table rows
+            if (maxRows > 0) {
+                for (let i = 0; i < maxRows; i++) {
+                    const rowFormatter = (game.game_type === 'Grouped') ? formatGroupCell : formatParticipantCell;
+                    
+                    tableBodyHtml += `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${rowFormatter(processedData.Ruby[i])}</td>
+                            <td>${rowFormatter(processedData.Emerald[i])}</td>
+                            <td>${rowFormatter(processedData.Sapphire[i])}</td>
+                            <td>${rowFormatter(processedData.Topaz[i])}</td>
+                        </tr>
+                    `;
+                }
+            } else {
+                tableBodyHtml = '<tr><td colspan="5" class="no-participants">No participants registered for this event yet.</td></tr>';
+            }
+
+            // Assemble the full section HTML
+            return `
+                <section class="game-section">
+                    <button class="print-btn-single" title="Print this list">Print this list</button>
+                    <div class="game-header">
+                        <h2>Participant List</h2>
+                        <h3>${game.game_name}</h3>
+                        <p>
+                            <strong>Class Category:</strong> ${game.class_category} | 
+                            <strong>Gender:</strong> ${game.gender_filter} | 
+                            <strong>Type:</strong> ${game.game_type}
+                        </p>
+                    </div>
+                    
+                    <table class="participant-table">
+                        <thead>
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th>Ruby</th>
+                                <th>Emerald</th>
+                                <th>Sapphire</th>
+                                <th>Topaz</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableBodyHtml}
+                        </tbody>
+                    </table>
+                </section>
+            `;
+        }
+        
+        /**
+         * Finds all canvas elements and generates QR codes for them.
+         */
+        function renderAllQRCodes() {
+            const canvases = document.querySelectorAll('.qr-canvas');
+            
+            canvases.forEach(canvas => {
+                const token = canvas.dataset.token;
+                if (token) {
+                    QRCode.toCanvas(canvas, token, { 
+                        width: qrCodeSize, 
+                        margin: 1,
+                        errorCorrectionLevel: 'L' // Use 'L' for smallest, dense QR
+                    }, (error) => {
+                        if (error) console.error("QR Code Error for token " + token, error);
+                    });
+                }
+            });
+        }
+
+        // --- 5. INITIALIZATION ---
+        // Run the main function when the document is ready
+        document.addEventListener('DOMContentLoaded', generateAllLists);
+        
+    </script>
+</body>
+</html>
