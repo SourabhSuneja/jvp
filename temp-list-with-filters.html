@@ -472,26 +472,44 @@
      * (Individual / Team / Grouped — unchanged across both schemas).
      */
     async function fetchStudentsMissingParticipation() {
-        const { data, error } = await supabaseClient
-            .from('students')
-            .select(`
-                id,
-                name,
-                class,
-                house,
-                gender,
-                participations (
-                    games ( name, game_type )
-                )
-            `)
-            .range(0, 9999);
+        const PAGE_SIZE = 1000; // matches Supabase's own default max-rows cap
+        let allStudents = [];
+        let from = 0;
 
-        if (error) {
-            console.error("Supabase query error:", error);
-            throw error;
+        // Page through with explicit ordering until a page comes back
+        // shorter than PAGE_SIZE, so this works regardless of whatever
+        // "Max Rows" is configured for this project in Supabase settings.
+        while (true) {
+            const { data, error } = await supabaseClient
+                .from('students')
+                .select(`
+                    id,
+                    name,
+                    class,
+                    house,
+                    gender,
+                    participations (
+                        games ( name, game_type )
+                    )
+                `)
+                .order('class', { ascending: true })
+                .order('name', { ascending: true })
+                .range(from, from + PAGE_SIZE - 1);
+
+            if (error) {
+                console.error("Supabase query error:", error);
+                throw error;
+            }
+
+            allStudents = allStudents.concat(data || []);
+
+            if (!data || data.length < PAGE_SIZE) {
+                break; // last page reached
+            }
+            from += PAGE_SIZE;
         }
 
-        const rows = (data || []).map(student => {
+        const rows = allStudents.map(student => {
             const gameNames = new Set();
             const gameTypes = new Set();
 
