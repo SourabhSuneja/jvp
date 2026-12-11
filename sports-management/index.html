@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sports Meet 2026 — Control Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.6/dist/umd/supabase.js"></script>
+<style>
+/* ======================= Design tokens ======================= */
+:root{
+  --font-display:'Big Shoulders Display',sans-serif;
+  --font-body:'Public Sans',sans-serif;
+  --radius:14px;
+  --radius-sm:9px;
+  --shadow-sm:0 1px 2px rgba(20,24,41,.07),0 1px 1px rgba(20,24,41,.04);
+  --shadow-md:0 12px 28px -10px rgba(20,24,41,.22);
+  --shadow-lg:0 24px 60px -16px rgba(20,24,41,.32);
+
+  --bg:#f3f4f9;
+  --surface:#ffffff;
+  --surface-2:#edeff6;
+  --surface-3:#e4e7f1;
+  --border:#e0e3ee;
+  --text:#161a2b;
+  --text-dim:#5a5f78;
+  --text-faint:#8b90a7;
+
+  --accent:#ff5a3c;
+  --accent-ink:#ffffff;
+  --accent-soft:#ffe6df;
+  --accent-dim:#c9431f;
+
+  --good:#148a5d;
+  --good-soft:#dff5ea;
+  --warn:#9c6b00;
+  --warn-soft:#fff0cf;
+  --bad:#d52c2c;
+  --bad-soft:#fde2e2;
+
+  --ruby:#b5213a;
+  --ruby-soft:#fbdde3;
+  --emerald:#0d8d58;
+  --emerald-soft:#d9f3e6;
+  --sapphire:#1d5fd6;
+  --sapphire-soft:#dde9fd;
+  --topaz:#b8790f;
+  --topaz-soft:#fbead1;
+
+  --focus:#6c6bff;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c0e16;
+    --surface:#151824;
+    --surface-2:#1b1f2e;
+    --surface-3:#232838;
+    --border:#2a2f42;
+    --text:#edeef7;
+    --text-dim:#a9adc4;
+    --text-faint:#73788f;
+
+    --accent:#ff6b4a;
+    --accent-ink:#1a1206;
+    --accent-soft:#3a1f15;
+    --accent-dim:#ff8266;
+
+    --good:#36c98e;
+    --good-soft:#0f3426;
+    --warn:#e3b448;
+    --warn-soft:#3a2c0c;
+    --bad:#ff6b6b;
+    --bad-soft:#3a1414;
+
+    --ruby:#ef5a72;
+    --ruby-soft:#3a1420;
+    --emerald:#3fd196;
+    --emerald-soft:#0f3426;
+    --sapphire:#6c9bff;
+    --sapphire-soft:#132446;
+    --topaz:#f0b43f;
+    --topaz-soft:#3a2b0c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c0e16;
+  --surface:#151824;
+  --surface-2:#1b1f2e;
+  --surface-3:#232838;
+  --border:#2a2f42;
+  --text:#edeef7;
+  --text-dim:#a9adc4;
+  --text-faint:#73788f;
+
+  --accent:#ff6b4a;
+  --accent-ink:#1a1206;
+  --accent-soft:#3a1f15;
+  --accent-dim:#ff8266;
+
+  --good:#36c98e;
+  --good-soft:#0f3426;
+  --warn:#e3b448;
+  --warn-soft:#3a2c0c;
+  --bad:#ff6b6b;
+  --bad-soft:#3a1414;
+
+  --ruby:#ef5a72;
+  --ruby-soft:#3a1420;
+  --emerald:#3fd196;
+  --emerald-soft:#0f3426;
+  --sapphire:#6c9bff;
+  --sapphire-soft:#132446;
+  --topaz:#f0b43f;
+  --topaz-soft:#3a2b0c;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:800;letter-spacing:.2px;text-wrap:balance;margin:0;}
+::selection{background:var(--accent);color:var(--accent-ink);}
+a{color:inherit;}
+button{font-family:inherit;}
+.num{font-variant-numeric:tabular-nums;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px;}
+svg{display:block;}
+
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+#root{height:100%;}
+.hidden{display:none !important;}
+
+.auth-wrap{
+  min-height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  background:
+    radial-gradient(900px 500px at 15% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(700px 500px at 110% 10%, var(--sapphire-soft), transparent 55%),
+    var(--bg);
+}
+.auth-card{
+  width:100%;max-width:920px;
+  display:grid;grid-template-columns:1.1fr 1fr;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+}
+.auth-art{
+  position:relative;
+  padding:40px 36px;
+  background:linear-gradient(160deg, var(--accent) 0%, var(--accent-dim) 100%);
+  color:#fff1ec;
+  display:flex;flex-direction:column;justify-content:space-between;
+  min-height:420px;
+}
+.auth-art .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.3px;}
+.auth-art .brand svg{width:30px;height:30px;}
+.auth-art h1{font-size:clamp(32px,5vw,44px);line-height:1.02;margin:18px 0 10px;color:#fff;}
+.auth-art p{margin:0;font-size:15px;line-height:1.55;color:#ffe9e2;max-width:36ch;}
+.auth-houses{display:flex;gap:8px;margin-top:28px;flex-wrap:wrap;}
+.auth-houses span{font-size:12px;font-weight:700;letter-spacing:.3px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(2px);}
+.auth-track{position:absolute;right:-10px;bottom:-10px;opacity:.5;width:160px;height:160px;}
+.auth-form-side{padding:40px 36px;display:flex;flex-direction:column;justify-content:center;gap:18px;}
+.auth-tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:10px;display:none;}
+.auth-tabs button{flex:1;border:0;background:transparent;padding:9px 10px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--text-dim);cursor:pointer;}
+.auth-tabs button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);}
+.auth-form{display:flex;flex-direction:column;gap:14px;}
+.auth-hint{font-size:12.5px;color:var(--text-faint);line-height:1.5;}
+.auth-switch-note{font-size:13px;color:var(--text-dim);text-align:center;}
+.uid-box{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px dashed var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;}
+.uid-box code{flex:1;overflow:auto;white-space:nowrap;color:var(--text);font-weight:600;}
+
+@media (max-width:760px){
+  .auth-card{grid-template-columns:1fr;}
+  .auth-art{min-height:220px;}
+}
+
+#app{display:grid;grid-template-columns:252px 1fr;min-height:100%;}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:4px;position:sticky;top:0;height:100vh;}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px;}
+.sb-brand svg{width:30px;height:30px;color:var(--accent);flex:none;}
+.sb-brand .t1{font-family:var(--font-display);font-weight:800;font-size:19px;line-height:1;}
+.sb-brand .t2{font-size:11px;color:var(--text-faint);font-weight:600;letter-spacing:.4px;text-transform:uppercase;}
+.nav-group-label{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-faint);padding:14px 10px 6px;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--text-dim);font-weight:600;font-size:14px;cursor:pointer;border:1px solid transparent;background:transparent;}
+.nav-item svg{width:18px;height:18px;flex:none;}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
+.nav-item.active{background:var(--accent-soft);color:var(--accent-dim);border-color:transparent;}
+:root[data-theme="dark"] .nav-item.active, :root:not([data-theme="light"]) .nav-item.active{color:var(--accent);}
+.sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border);}
+.me-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;}
+.avatar{width:36px;height:36px;border-radius:50%;flex:none;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--text-dim);}
+.me-meta{min-width:0;}
+.me-meta .name{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.me-meta .role{font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:5px;}
+.icon-btn-row{display:flex;gap:6px;}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.icon-btn:hover{background:var(--surface-2);color:var(--text);}
+.icon-btn:disabled{opacity:.4;cursor:not-allowed;}
+.icon-btn svg{width:16px;height:16px;}
+
+.main{min-width:0;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:14px 26px;background:color-mix(in srgb, var(--bg) 85%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+.hamburger{display:none;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);align-items:center;justify-content:center;cursor:pointer;}
+.hamburger svg{width:18px;height:18px;}
+.topbar h2{font-size:22px;}
+.topbar .sub{font-size:12.5px;color:var(--text-faint);font-weight:600;}
+.content{padding:22px 26px 60px;max-width:1280px;width:100%;margin:0 auto;}
+.tab-pane{display:none;flex-direction:column;gap:18px;}
+.tab-pane.active{display:flex;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);}
+.card-pad{padding:18px 20px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.section-head h3{font-size:18px;}
+.section-head .desc{font-size:13px;color:var(--text-faint);margin-top:2px;font-weight:500;}
+
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:0.2s all}
+.btn svg{width:16px;height:16px;}
+.btn:hover{filter:brightness(1.4);}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.btn-primary:hover{filter:brightness(1.06);}
+.btn-danger{color:var(--bad);border-color:var(--bad-soft);}
+.btn-danger:hover{background:var(--bad-soft);}
+.btn-ghost{border-color:transparent;background:transparent;}
+.btn-ghost:hover{background:var(--surface-2);}
+.btn-sm{padding:7px 11px;font-size:12.5px;border-radius:8px;}
+.btn[disabled]{opacity:.5;cursor:not-allowed;}
+.btn-block{width:100%;}
+
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:12.5px;font-weight:700;color:var(--text-dim);}
+.field .req{color:var(--accent);}
+.input,.select,textarea.input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13.5px;font-family:inherit;}
+.input:focus,.select:focus,textarea.input:focus{outline:none;border-color:var(--accent);background:var(--surface);}
+.input[disabled],.select[disabled]{opacity:.6;cursor:not-allowed;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid .span2{grid-column:1/-1;}
+@media (max-width:620px){.form-grid{grid-template-columns:1fr;}}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.switch input{display:none;}
+.switch .track{width:38px;height:22px;border-radius:999px;background:var(--surface-3);position:relative;transition:background .15s;flex:none;}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-sm);transition:transform .15s;}
+.switch input:checked + .track{background:var(--accent);}
+.switch input:checked + .track::after{transform:translateX(16px);background:#fff;}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;}
+.pill-ruby{background:var(--ruby-soft);color:var(--ruby);}
+.pill-emerald{background:var(--emerald-soft);color:var(--emerald);}
+.pill-sapphire{background:var(--sapphire-soft);color:var(--sapphire);}
+.pill-topaz{background:var(--topaz-soft);color:var(--topaz);}
+.pill-neutral{background:var(--surface-2);color:var(--text-dim);}
+.pill-good{background:var(--good-soft);color:var(--good);}
+.pill-warn{background:var(--warn-soft);color:var(--warn);}
+.pill-bad{background:var(--bad-soft);color:var(--bad);}
+.pill-accent{background:var(--accent-soft);color:var(--accent-dim);}
+.chip{display:inline-flex;padding:3px 8px;border-radius:7px;background:var(--surface-2);font-size:11.5px;font-weight:700;color:var(--text-dim);}
+.chip + .chip{margin-left:4px;}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media (max-width:900px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+.stat-tile{padding:16px 18px;}
+.stat-tile .lbl{font-size:12px;font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.4px;}
+.stat-tile .val{font-family:var(--font-display);font-size:34px;font-weight:800;margin-top:4px;}
+.stat-tile .sub{font-size:12px;color:var(--text-faint);margin-top:4px;font-weight:600;}
+
+.bars{display:flex;flex-direction:column;gap:10px;}
+.bar-row{display:grid;grid-template-columns:90px 1fr 42px;align-items:center;gap:10px;font-size:13px;}
+.bar-row .track{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;}
+.bar-row .fill{height:100%;border-radius:999px;}
+.bar-row .n{text-align:right;font-weight:700;}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.search-box{position:relative;flex:1;min-width:180px;max-width:320px;}
+.search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-faint);}
+.search-box input{padding-left:34px;}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px;}
+thead th{text-align:left;padding:11px 14px;background:var(--surface-2);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-faint);position:sticky;top:0;border-bottom:1px solid var(--border);}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:0;}
+tbody tr:hover{background:var(--surface-2);}
+td.actions{display:flex;gap:6px;justify-content:flex-end;}
+.cell-sub{color:var(--text-faint);font-size:12px;}
+.empty-state{padding:46px 20px;text-align:center;color:var(--text-faint);}
+.empty-state svg{width:40px;height:40px;margin:0 auto 10px;opacity:.6;}
+.empty-state .t{font-weight:700;color:var(--text-dim);}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(10,12,20,.5);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;}
+.modal{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--surface);border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-lg);}
+.modal.modal-wide{max-width:760px;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);}
+.modal-head h3{font-size:18px;}
+.modal-body{padding:20px;display:flex;flex-direction:column;gap:14px;}
+.modal-foot{padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+
+.toast-stack{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:100;max-width:360px;}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-md);font-size:13px;font-weight:600;}
+.toast svg{width:17px;height:17px;flex:none;margin-top:1px;}
+.toast.ok{border-color:var(--good-soft);} .toast.ok svg{color:var(--good);}
+.toast.err{border-color:var(--bad-soft);} .toast.err svg{color:var(--bad);}
+.toast.info svg{color:var(--sapphire);}
+
+.combobox{position:relative;}
+.combobox-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;max-height:220px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);}
+.combobox-opt{padding:9px 12px;cursor:pointer;font-size:13px;}
+.combobox-opt:hover,.combobox-opt.hl{background:var(--surface-2);}
+.combobox-opt .s{display:block;font-size:11.5px;color:var(--text-faint);font-weight:600;margin-top:1px;}
+.combobox-empty{padding:12px;font-size:12.5px;color:var(--text-faint);}
+
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.roster-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;}
+.roster-card .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;}
+.roster-card .track{height:8px;border-radius:999px;background:var(--surface-2);margin-top:8px;overflow:hidden;}
+.roster-card .fill{height:100%;border-radius:999px;}
+
+.pw-info{padding:10px 12px;background:var(--surface-2);border-radius:10px;margin-bottom:4px;font-size:13px;}
+.pw-section{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.pw-section:first-of-type{margin-top:0;}
+.pw-section-head{display:flex;align-items:center;justify-content:space-between;}
+.pw-section-head h4{font-size:13px;}
+.pw-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px;}
+.check-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer;}
+.check-row:hover{background:var(--surface-2);}
+.check-row input{flex:none;width:16px;height:16px;}
+.check-row .rname{flex:1;min-width:0;}
+.check-row.disabled{opacity:.62;cursor:not-allowed;}
+.check-row.disabled .rname{text-decoration:line-through;color:var(--text-faint);}
+
+.loader{display:flex;align-items:center;justify-content:center;padding:50px;}
+.spin{width:26px;height:26px;border:3px solid var(--surface-3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.access-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:900px){.access-grid{grid-template-columns:1fr;}}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.pager .rng{font-size:12.5px;color:var(--text-faint);font-weight:600;}
+.pager .btns{display:flex;gap:6px;align-items:center;}
+
+@media (max-width:900px){
+  #app{grid-template-columns:1fr;}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:40;transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow-lg);}
+  .sidebar.open{transform:translateX(0);}
+  .hamburger{display:flex;}
+  .sb-scrim{position:fixed;inset:0;background:rgba(10,12,20,.4);z-index:35;}
+}
+
+/* ======================= Grouped-game additions ======================= */
+.group-card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+.group-card .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;gap:8px;}
+.group-members{display:flex;flex-wrap:wrap;gap:6px;}
+.group-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;background:var(--surface-2);font-size:12px;font-weight:600;}
+.group-chip button{border:0;background:transparent;color:var(--text-faint);cursor:pointer;display:flex;padding:0;}
+.group-chip button:hover{color:var(--bad);}
+.group-chip svg{width:13px;height:13px;}
+.orphan-card{border:1px dashed var(--warn);border-radius:12px;padding:10px 12px;background:var(--warn-soft);font-size:13px;margin-bottom:8px;}
+</style>
+</head>
+<body>
+<div id="root">
+
+  <div id="authScreen" class="auth-wrap hidden">
+    <div class="auth-card">
+      <div class="auth-art">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 L10 8 L13 14 L16 9 L20 20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="5" r="2.2"/></svg>
+          Control Room
+        </div>
+        <div>
+          <h1>Annual Sports<br/>Meet 2026</h1>
+          <p>One place for housemasters and admins to record every race, every roster and every rivalry — house by house.</p>
+          <div class="auth-houses">
+            <span>🟥 Ruby</span><span>🟩 Emerald</span><span>🟦 Sapphire</span><span>🟨 Topaz</span>
+          </div>
+        </div>
+        <svg class="auth-track" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="2">
+          <circle cx="100" cy="100" r="90" stroke-opacity=".35"/>
+          <circle cx="100" cy="100" r="65" stroke-opacity=".5"/>
+          <circle cx="100" cy="100" r="40" stroke-opacity=".7"/>
+        </svg>
+      </div>
+      <div class="auth-form-side">
+        <div class="auth-tabs">
+          <button id="tabSignIn" class="active" type="button">Sign in</button>
+          <button id="tabSignUp" type="button">Create account</button>
+        </div>
+
+        <form id="signInForm" class="auth-form">
+          <div class="field">
+            <label>Email</label>
+            <input class="input" type="email" id="siEmail" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input class="input" type="password" id="siPassword" autocomplete="current-password" required />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="siSubmit">Sign in</button>
+          <p class="auth-hint">Admins and housemasters sign in with the account their school set up for them.</p>
+        </form>
+
+        <form id="signUpForm" class="auth-form hidden">
+          <div class="field">
+            <label>Email</label>
+            <input class="input" type="email" id="suEmail" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input class="input" type="password" id="suPassword" autocomplete="new-password" minlength="6" required />
+            <span class="auth-hint">At least 6 characters.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="suSubmit">Create account</button>
+          <p class="auth-hint">This creates your sign-in only. An existing admin still has to grant you admin or housemaster access from <b>Access Control</b> before you can see any data.</p>
+        </form>
+
+        <div id="authMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="noRoleScreen" class="auth-wrap hidden">
+    <div class="card" style="max-width:480px;width:100%;">
+      <div class="card-pad" style="display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;">
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.1a1.5 1.5 0 0 0 1.3 2.25h16a1.5 1.5 0 0 0 1.3-2.25L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>You're signed in, but not set up yet</h3>
+        <p style="color:var(--text-dim);font-size:13.5px;line-height:1.6;margin:0;">Give this ID to your Sports Meet admin. Once they add you as an admin or a housemaster, click refresh below.</p>
+        <div class="uid-box" style="width:100%;"><code id="myUidCode">—</code><button class="icon-btn" id="copyUidBtn" title="Copy ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" stroke-linecap="round"/></svg></button></div>
+        <div style="display:flex;gap:10px;width:100%;">
+          <button class="btn btn-block" id="refreshRoleBtn">Refresh access</button>
+          <button class="btn btn-ghost" id="noRoleSignOut">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="sb-scrim hidden" id="sbScrim"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 L10 8 L13 14 L16 9 L20 20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="5" r="2.2"/></svg>
+        <div>
+          <div class="t1">Sports Meet</div>
+          <div class="t2">Control Room · 2026</div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Overview</div>
+      <div class="nav-item" data-tab="dashboard"></div>
+
+      <div class="nav-group-label">Operations</div>
+      <div class="nav-item" data-tab="students"></div>
+      <div class="nav-item" data-tab="games"></div>
+      <div class="nav-item" data-tab="participations"></div>
+
+      <div class="nav-group-label" id="adminGroupLabel">Administration</div>
+      <div class="nav-item" data-tab="settings"></div>
+      <div class="nav-item" data-tab="access"></div>
+
+      <div class="sidebar-foot">
+        <div class="me-card">
+          <div class="avatar" id="meAvatar">?</div>
+          <div class="me-meta">
+            <div class="name" id="meName">—</div>
+            <div class="role" id="meRole">—</div>
+          </div>
+        </div>
+        <div class="icon-btn-row">
+          <button class="icon-btn" id="themeToggle" title="Toggle theme"></button>
+          <button class="icon-btn" id="signOutBtn" title="Sign out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 17v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1M19 12H9m10 0-3.5-3.5M19 12l-3.5 3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <button class="hamburger" id="hamburgerBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg></button>
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <div class="sub" id="pageSub">—</div>
+        </div>
+      </div>
+      <div class="content" id="content">
+
+        <section class="tab-pane" data-pane="dashboard">
+          <div class="stat-row" id="statRow"></div>
+          <div class="card card-pad">
+            <div class="section-head"><h3>Students by house</h3></div>
+            <div class="bars" id="houseBars" style="margin-top:12px;"></div>
+          </div>
+          <div class="card">
+            <div class="card-pad section-head"><h3>Recent participations</h3><button class="btn btn-sm" id="dashRefresh">Refresh</button></div>
+            <div class="table-wrap" style="border:0;border-top:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius);">
+              <table><thead><tr><th>Student</th><th>House</th><th>Game</th><th>Type</th><th>Recorded</th></tr></thead><tbody id="recentPartBody"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" data-pane="students">
+          <div class="card card-pad">
+            <div class="section-head">
+              <div><h3>Students</h3><div class="desc" id="studentsDesc">—</div></div>
+              <button class="btn btn-primary" id="addStudentBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Add student</button>
+            </div>
+            <div class="toolbar" style="margin-top:14px;">
+              <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="studentSearch" placeholder="Search name, class, SR no…"/></div>
+              <select class="select" id="studentHouseFilter" style="max-width:160px;"></select>
+              <select class="select" id="studentGenderFilter" style="max-width:140px;"><option value="">Any gender</option><option value="Boy">Boy</option><option value="Girl">Girl</option></select>
+              <select class="select" id="studentGradeFilter" style="max-width:130px;"></select>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap" style="border:0;">
+              <table><thead><tr><th>Name</th><th>Class</th><th>House</th><th>Gender</th><th>Roll</th><th></th></tr></thead><tbody id="studentsBody"></tbody></table>
+            </div>
+            <div class="pager" id="studentsPager"></div>
+          </div>
+        </section>
+
+        <section class="tab-pane" data-pane="games">
+          <div class="card card-pad">
+            <div class="section-head">
+              <div><h3>Games</h3><div class="desc">Every event is its own row: a category and gender combination is a distinct game.</div></div>
+              <button class="btn btn-primary" id="addGameBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Add game</button>
+            </div>
+            <div class="toolbar" style="margin-top:14px;">
+              <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="gameSearch" placeholder="Search name or category…"/></div>
+              <select class="select" id="gameTypeFilter" style="max-width:150px;"><option value="">Any type</option><option value="Individual">Individual</option><option value="Team">Team</option><option value="Grouped">Grouped</option></select>
+              <select class="select" id="gameGenderFilter" style="max-width:150px;"><option value="">Any gender</option><option value="Boys">Boys</option><option value="Girls">Girls</option><option value="Common">Common</option></select>
+              <select class="select" id="gameGradeFilter" style="max-width:130px;"></select>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap" style="border:0;">
+              <table><thead><tr><th>Name</th><th>Category</th><th>Type</th><th>Gender</th><th>Grades</th><th>Counts?</th><th>Size</th><th></th></tr></thead><tbody id="gamesBody"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" data-pane="participations">
+          <div class="card card-pad">
+            <div class="section-head">
+              <div><h3>Participations</h3><div class="desc" id="partsDesc">—</div></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="addPartByStudentBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>By student</button>
+                <button class="btn btn-primary" id="addPartByGameBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>By game</button>
+              </div>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <div class="section-head"><h3 style="font-size:14px;">Team rosters</h3></div>
+            <div class="roster-grid" id="rosterGrid" style="margin-top:12px;"></div>
+          </div>
+          <div class="card card-pad">
+            <div class="section-head"><h3 style="font-size:14px;">Orphan groups <span class="cell-sub">(Grouped games still short of students)</span></h3></div>
+            <div id="orphanGroupsArea" style="margin-top:12px;"></div>
+          </div>
+          <div class="card card-pad">
+            <div class="toolbar">
+              <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg><input class="input" id="partSearch" placeholder="Search student or game…"/></div>
+              <select class="select" id="partHouseFilter" style="max-width:150px;"></select>
+              <select class="select" id="partGameFilter" style="max-width:220px;"><option value="">Any game</option></select>
+              <select class="select" id="partTypeFilter" style="max-width:150px;"><option value="">Any type</option><option value="Individual">Individual</option><option value="Team">Team</option><option value="Grouped">Grouped</option></select>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap" style="border:0;">
+              <table><thead><tr><th>Student</th><th>Grade</th><th>House</th><th>Game</th><th>Type</th><th>Group</th><th>Recorded</th><th></th></tr></thead><tbody id="partsBody"></tbody></table>
+            </div>
+            <div class="pager" id="partsPager"></div>
+          </div>
+        </section>
+
+        <section class="tab-pane" data-pane="settings">
+          <div class="card card-pad">
+            <div class="section-head"><h3>Participation limits</h3><div class="desc">Applies to every student across the whole meet.</div></div>
+            <div class="form-grid" style="margin-top:14px;max-width:500px;">
+              <div class="field"><label>Max team games per student</label><input class="input" type="number" min="0" id="setMaxTeam"/></div>
+              <div class="field"><label>Max individual games per student</label><input class="input" type="number" min="0" id="setMaxIndiv"/></div>
+              <div class="field"><label>Max grouped games per student</label><input class="input" type="number" min="0" id="setMaxGrouped"/></div>
+            </div>
+            <div style="margin-top:16px;"><button class="btn btn-primary" id="saveSettingsBtn">Save limits</button></div>
+          </div>
+          <div class="card card-pad">
+            <div class="section-head"><h3>Houses</h3></div>
+            <div class="toolbar" style="margin-top:12px;">
+              <span class="pill pill-ruby">Ruby</span><span class="pill pill-emerald">Emerald</span><span class="pill pill-sapphire">Sapphire</span><span class="pill pill-topaz">Topaz</span>
+            </div>
+            <p class="cell-sub" style="margin-top:10px;">The four houses are fixed in the schema. Student house, housemaster assignment and participation records all reference this list.</p>
+          </div>
+        </section>
+
+        <section class="tab-pane" data-pane="access">
+          <div class="card card-pad">
+            <div class="section-head"><h3>Grant access</h3><div class="desc">Ask the person to create an account from the sign-in screen first, then paste their ID here.</div></div>
+            <div class="form-grid" style="margin-top:14px;">
+              <div class="field"><label>User ID (UUID)<span class="req">*</span></label><input class="input" id="grantUid" placeholder="00000000-0000-0000-0000-000000000000"/></div>
+              <div class="field"><label>Name<span class="req">*</span></label><input class="input" id="grantName" placeholder="Full name"/></div>
+              <div class="field"><label>Role<span class="req">*</span></label>
+                <select class="select" id="grantRole"><option value="housemaster">Housemaster</option><option value="admin">Admin</option></select>
+              </div>
+              <div class="field" id="grantHouseWrap"><label>House<span class="req">*</span></label><select class="select" id="grantHouse"></select></div>
+            </div>
+            <div style="margin-top:16px;"><button class="btn btn-primary" id="grantBtn">Grant access</button></div>
+          </div>
+          <div class="access-grid">
+            <div class="card">
+              <div class="card-pad section-head"><h3 style="font-size:15px;">Admins</h3></div>
+              <div class="table-wrap" style="border:0;"><table><thead><tr><th>Name</th><th>User ID</th><th></th></tr></thead><tbody id="adminsBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-pad section-head"><h3 style="font-size:15px;">Housemasters</h3></div>
+              <div class="table-wrap" style="border:0;"><table><thead><tr><th>Name</th><th>House</th><th></th></tr></thead><tbody id="housemastersBody"></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div class="toast-stack" id="toastStack"></div>
+</div>
+
+<script>
+/* ===================================================================
+   Sports Meet 2026 — Control Room
+   Single-file admin/housemaster console backed by Supabase.
+=================================================================== */
+const SUPABASE_URL = "https://osnrjfpajmiedijkyseu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_BwTM2Y3Yo6RfWMK9n6B9Iw_lmtkWcL_";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const PAGE_SIZE = 25;
+const GRADES = ['1','2','3','4','5','6','7','8','9','10','11','12'];
+
+const ICONS = {
+  dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="8" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.6"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.6"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.6"/></svg>',
+  students:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" stroke-linecap="round"/><circle cx="17.5" cy="8.5" r="2.4"/><path d="M15.3 14.8c2.9.3 5.2 2.3 5.2 5.2" stroke-linecap="round"/></svg>',
+  games:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 5H4.5A1.5 1.5 0 0 0 3 6.5 4 4 0 0 0 7 10.3M16 5h3.5A1.5 1.5 0 0 1 21 6.5 4 4 0 0 1 17 10.3" stroke-linecap="round"/><path d="M12 12v4m-3 4h6m-3-4v4" stroke-linecap="round"/></svg>',
+  participations:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1" stroke-linecap="round"/><path d="m8.5 13 2 2 4-4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 12h2M8 12h12M4 17h14M20 17h0" stroke-linecap="round"/><circle cx="16" cy="7" r="2.1"/><circle cx="6" cy="12" r="2.1"/><circle cx="18" cy="17" r="2.1"/></svg>',
+  access:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-3Z" stroke-linejoin="round"/><path d="M9.5 12.3 11.3 14l3.2-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16.5 3.5 4 4L8 20H4v-4L16.5 3.5Z" stroke-linejoin="round"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19v2.4M21.5 12h-2.4M4.9 12H2.5M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3 5.6 5.6" stroke-linecap="round"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z" stroke-linejoin="round"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4 10-10" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.1a1.5 1.5 0 0 0 1.3 2.25h16a1.5 1.5 0 0 0 1.3-2.25L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01" stroke-linecap="round"/></svg>',
+  empty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M8 7V5h8v2" stroke-linecap="round"/></svg>',
+  chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+function icon(name){return ICONS[name]||'';}
+
+function esc(v){
+  if(v===null||v===undefined) return '';
+  return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d=new Date(iso);
+  return d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+}
+function housePillClass(house){
+  const map={Ruby:'pill-ruby',Emerald:'pill-emerald',Sapphire:'pill-sapphire',Topaz:'pill-topaz'};
+  return map[house]||'pill-neutral';
+}
+function houseBarColor(house){
+  const map={Ruby:'var(--ruby)',Emerald:'var(--emerald)',Sapphire:'var(--sapphire)',Topaz:'var(--topaz)'};
+  return map[house]||'var(--text-faint)';
+}
+function gradeOf(cls){ return (cls||'').split('-')[0]||''; }
+function initialsOf(str){
+  if(!str) return '?';
+  const parts=String(str).trim().split(/\s+/);
+  return ((parts[0]||'')[0]||'').toUpperCase() + ((parts[1]||'')[0]||'').toUpperCase() || (str[0]||'?').toUpperCase();
+}
+function debounce(fn, ms){
+  let t=null;
+  return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms); };
+}
+function naturalCompareClass(a, b){
+  const pa = String(a).split('-');
+  const pb = String(b).split('-');
+  const na = parseInt(pa[0], 10);
+  const nb = parseInt(pb[0], 10);
+  if(na !== nb) return na - nb;
+  return pa.slice(1).join('-').localeCompare(pb.slice(1).join('-'));
+}
+function showToast(message, type){
+  type = type || 'info';
+  const stack = document.getElementById('toastStack');
+  const el = document.createElement('div');
+  el.className = 'toast '+(type==='success'?'ok':type==='error'?'err':'info');
+  const ic = type==='success'?'check':type==='error'?'alert':'info';
+  el.innerHTML = icon(ic) + '<div>'+esc(message)+'</div>';
+  stack.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .25s'; el.style.opacity='0'; setTimeout(()=>el.remove(),260); }, 4200);
+}
+function errMsg(e){
+  if(!e) return 'Something went wrong.';
+  return e.message || e.error_description || e.msg || String(e);
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML=''; document.removeEventListener('keydown', escCloseHandler); }
+function escCloseHandler(e){ if(e.key==='Escape') closeModal(); }
+function openModal({title, bodyHtml, footHtml, onMount, wide}){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal ${wide?'modal-wide':''}">
+        <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" id="modalCloseBtn">${icon('close')}</button></div>
+        <div class="modal-body">${bodyHtml}</div>
+        ${footHtml?`<div class="modal-foot">${footHtml}</div>`:''}
+      </div>
+    </div>`;
+  document.getElementById('modalCloseBtn').onclick = closeModal;
+  document.getElementById('modalOverlay').addEventListener('click',(e)=>{ if(e.target.id==='modalOverlay') closeModal(); });
+  document.addEventListener('keydown', escCloseHandler);
+  if(onMount) onMount();
+}
+function renderPager(containerId, {page, pageSize, total, onPage}){
+  const el = document.getElementById(containerId);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const from = total===0 ? 0 : page*pageSize + 1;
+  const to = Math.min(total, (page+1)*pageSize);
+  el.innerHTML = `
+    <span class="rng num">${from}–${to} of ${total}</span>
+    <div class="btns">
+      <button class="icon-btn" id="${containerId}_prev" ${page<=0?'disabled':''}>${icon('chevL')}</button>
+      <span class="rng num">Page ${page+1} / ${totalPages}</span>
+      <button class="icon-btn" id="${containerId}_next" ${page>=totalPages-1?'disabled':''}>${icon('chevR')}</button>
+    </div>`;
+  const prevBtn = document.getElementById(containerId+'_prev');
+  const nextBtn = document.getElementById(containerId+'_next');
+  if(prevBtn) prevBtn.onclick = ()=>{ if(page>0) onPage(page-1); };
+  if(nextBtn) nextBtn.onclick = ()=>{ if(page<totalPages-1) onPage(page+1); };
+}
+
+function mountCombobox(containerId, {items, placeholder, onSelect, render, filterText}){
+  const el = document.getElementById(containerId);
+  el.classList.add('combobox');
+  el.innerHTML = `<input class="input" id="${containerId}_input" placeholder="${esc(placeholder||'Search…')}" autocomplete="off"/><div class="combobox-list hidden" id="${containerId}_list"></div>`;
+  const input = document.getElementById(containerId+'_input');
+  const list = document.getElementById(containerId+'_list');
+  function draw(q){
+    const qq=(q||'').toLowerCase();
+    const matches = items.filter(it=> !qq || filterText(it).toLowerCase().includes(qq)).slice(0,60);
+    if(!matches.length){ list.innerHTML = `<div class="combobox-empty">No matches.</div>`; }
+    else { list.innerHTML = matches.map(it=>`<div class="combobox-opt" data-id="${esc(it.id)}">${render(it)}</div>`).join(''); }
+    list.classList.remove('hidden');
+    list.querySelectorAll('.combobox-opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        const it = items.find(x=>String(x.id)===opt.getAttribute('data-id'));
+        input.value = filterText(it);
+        list.classList.add('hidden');
+        onSelect(it);
+      });
+    });
+  }
+  input.addEventListener('focus', ()=>draw(input.value));
+  input.addEventListener('input', ()=>{ onSelect(null); draw(input.value); });
+  document.addEventListener('click',(e)=>{ if(!el.contains(e.target)) list.classList.add('hidden'); });
+}
+
+/* Server-backed combobox: used where the underlying table can grow into
+   the thousands (students). Debounced; never caches the whole table. */
+function mountServerCombobox(containerId, {placeholder, minChars, fetcher, onSelect, render, filterText}){
+  const el = document.getElementById(containerId);
+  el.classList.add('combobox');
+  el.innerHTML = `<input class="input" id="${containerId}_input" placeholder="${esc(placeholder||'Search…')}" autocomplete="off"/><div class="combobox-list hidden" id="${containerId}_list"></div>`;
+  const input = document.getElementById(containerId+'_input');
+  const list = document.getElementById(containerId+'_list');
+  const run = debounce(async (q)=>{
+    if((q||'').trim().length < (minChars||2)){ list.innerHTML = `<div class="combobox-empty">Keep typing to search…</div>`; list.classList.remove('hidden'); return; }
+    list.innerHTML = `<div class="combobox-empty">Searching…</div>`; list.classList.remove('hidden');
+    const items = await fetcher(q.trim());
+    if(!items.length){ list.innerHTML = `<div class="combobox-empty">No matches.</div>`; return; }
+    list.innerHTML = items.map(it=>`<div class="combobox-opt" data-id="${esc(it.id)}">${render(it)}</div>`).join('');
+    list.querySelectorAll('.combobox-opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        const it = items.find(x=>String(x.id)===opt.getAttribute('data-id'));
+        input.value = filterText(it);
+        list.classList.add('hidden');
+        onSelect(it);
+      });
+    });
+  }, 300);
+  input.addEventListener('focus', ()=>run(input.value));
+  input.addEventListener('input', ()=>{ onSelect(null); run(input.value); });
+  document.addEventListener('click',(e)=>{ if(!el.contains(e.target)) list.classList.add('hidden'); });
+}
+
+/* ----------------------------- state -----------------------------
+   Students & participations are NEVER held as full in-memory arrays —
+   each view is one filtered/paginated page fetched on demand. Games is
+   a small lookup table (tens of rows: one per category/gender combo)
+   so it's cached once and filtered client-side. */
+const state = {
+  session:null, userId:null,
+  role:null, house:null, myName:'',
+  houses:[], games:[], classes:[], settings:null, admins:[], housemasters:[],
+  studentsPage:{ rows:[], page:0, total:0, filters:{ q:'', house:'', gender:'', grade:'' } },
+  partsPage:{ rows:[], page:0, total:0, filters:{ q:'', house:'', gameId:'', type:'' } },
+  gameFilters:{ q:'', type:'', gender:'', grade:'' },
+  rosterCounts:{},
+};
+const HOUSE_NAMES = ['Ruby','Emerald','Sapphire','Topaz'];
+
+function applyTheme(mode){
+  const root = document.documentElement;
+  if(mode==='light'||mode==='dark'){ root.setAttribute('data-theme',mode); }
+  else { root.removeAttribute('data-theme'); }
+  const isDark = mode==='dark' || (mode!=='light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.getElementById('themeToggle').innerHTML = isDark ? icon('sun') : icon('moon');
+}
+function initTheme(){
+  const saved = localStorage.getItem('sm_theme');
+  applyTheme(saved||'auto');
+  document.getElementById('themeToggle').addEventListener('click', ()=>{
+    const cur = localStorage.getItem('sm_theme')||'auto';
+    const isDarkNow = document.documentElement.getAttribute('data-theme')==='dark' || (cur==='auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const next = isDarkNow ? 'light' : 'dark';
+    localStorage.setItem('sm_theme', next);
+    applyTheme(next);
+  });
+}
+
+document.getElementById('tabSignIn').onclick = ()=>{
+  document.getElementById('tabSignIn').classList.add('active');
+  document.getElementById('tabSignUp').classList.remove('active');
+  document.getElementById('signInForm').classList.remove('hidden');
+  document.getElementById('signUpForm').classList.add('hidden');
+  document.getElementById('authMsg').innerHTML='';
+};
+document.getElementById('tabSignUp').onclick = ()=>{
+  document.getElementById('tabSignUp').classList.add('active');
+  document.getElementById('tabSignIn').classList.remove('active');
+  document.getElementById('signUpForm').classList.remove('hidden');
+  document.getElementById('signInForm').classList.add('hidden');
+  document.getElementById('authMsg').innerHTML='';
+};
+
+document.getElementById('signInForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const btn = document.getElementById('siSubmit'); btn.disabled=true; btn.textContent='Signing in…';
+  const email = document.getElementById('siEmail').value.trim();
+  const password = document.getElementById('siPassword').value;
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled=false; btn.textContent='Sign in';
+  if(error){ document.getElementById('authMsg').innerHTML = `<p class="auth-hint" style="color:var(--bad);">${esc(errMsg(error))}</p>`; }
+});
+
+document.getElementById('signUpForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const btn = document.getElementById('suSubmit'); btn.disabled=true; btn.textContent='Creating…';
+  const email = document.getElementById('suEmail').value.trim();
+  const password = document.getElementById('suPassword').value;
+  const { data, error } = await sb.auth.signUp({ email, password });
+  btn.disabled=false; btn.textContent='Create account';
+  const msgEl = document.getElementById('authMsg');
+  if(error){ msgEl.innerHTML = `<p class="auth-hint" style="color:var(--bad);">${esc(errMsg(error))}</p>`; return; }
+  if(data && data.user && !data.session){
+    msgEl.innerHTML = `<div class="uid-box"><code>${esc(data.user.id)}</code></div><p class="auth-hint">Check your email to confirm the account, then sign in and share that ID above with your admin.</p>`;
+  } else {
+    msgEl.innerHTML = `<p class="auth-hint">Account created — share your ID with an admin once you're signed in.</p>`;
+  }
+});
+
+document.getElementById('noRoleSignOut').onclick = ()=> sb.auth.signOut();
+document.getElementById('signOutBtn').onclick = ()=> sb.auth.signOut();
+document.getElementById('copyUidBtn').onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(state.userId||''); showToast('ID copied','success'); }catch(_e){}
+};
+document.getElementById('refreshRoleBtn').onclick = ()=> boot();
+
+function showScreen(name){
+  document.getElementById('authScreen').classList.toggle('hidden', name!=='auth');
+  document.getElementById('noRoleScreen').classList.toggle('hidden', name!=='norole');
+  document.getElementById('app').classList.toggle('hidden', name!=='app');
+}
+
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  state.session = session;
+  if(!session){ showScreen('auth'); return; }
+  state.userId = session.user.id;
+
+  const [{ data: adminRow }, { data: hmRow }] = await Promise.all([
+    sb.from('admins').select('*').eq('user_id', state.userId).maybeSingle(),
+    sb.from('housemasters').select('*').eq('user_id', state.userId).maybeSingle(),
+  ]);
+
+  if(adminRow){
+    state.role='admin'; state.myName=adminRow.name; state.house=null;
+  } else if(hmRow){
+    state.role='housemaster'; state.myName=hmRow.name; state.house=hmRow.house;
+  } else {
+    document.getElementById('myUidCode').textContent = state.userId;
+    showScreen('norole');
+    return;
+  }
+  showScreen('app');
+  await initAppShell();
+}
+
+sb.auth.onAuthStateChange((_event, session)=>{
+  state.session = session;
+  boot();
+});
+
+const NAV = [
+  { tab:'dashboard', label:'Dashboard', sub:'How the houses stand right now.' },
+  { tab:'students', label:'Students', sub:'Roster, grades and house records.' },
+  { tab:'games', label:'Games', sub:'Every track and team event on offer.' },
+  { tab:'participations', label:'Participations', sub:'Who is registered for what.' },
+  { tab:'settings', label:'Settings', sub:'Meet-wide participation limits.', adminOnly:true },
+  { tab:'access', label:'Access control', sub:'Admins and housemasters.', adminOnly:true },
+];
+let activeTab = 'dashboard';
+
+function buildNav(){
+  document.querySelectorAll('.nav-item').forEach(elm=>{
+    const tab = elm.getAttribute('data-tab');
+    const def = NAV.find(n=>n.tab===tab);
+    if(!def) return;
+    if(def.adminOnly && state.role!=='admin'){ elm.classList.add('hidden'); return; }
+    elm.classList.remove('hidden');
+    elm.innerHTML = icon(tab) + '<span>'+def.label+'</span>';
+    elm.onclick = ()=> switchTab(tab);
+  });
+  document.getElementById('adminGroupLabel').classList.toggle('hidden', state.role!=='admin');
+}
+function switchTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.toggle('active', e.getAttribute('data-tab')===tab));
+  document.querySelectorAll('.tab-pane').forEach(e=>e.classList.toggle('active', e.getAttribute('data-pane')===tab));
+  const def = NAV.find(n=>n.tab===tab);
+  document.getElementById('pageTitle').textContent = def.label;
+  document.getElementById('pageSub').textContent = def.sub;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbScrim').classList.add('hidden');
+  if(tab==='dashboard') renderDashboard();
+  if(tab==='students') renderStudents();
+  if(tab==='games') renderGames();
+  if(tab==='participations') renderParticipations();
+  if(tab==='settings') renderSettings();
+  if(tab==='access') renderAccess();
+}
+
+document.getElementById('hamburgerBtn').onclick = ()=>{
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sbScrim').classList.remove('hidden');
+};
+document.getElementById('sbScrim').onclick = ()=>{
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbScrim').classList.add('hidden');
+};
+
+/* ======================================================================
+   DATA LAYER
+====================================================================== */
+async function loadLookups(){
+  const tasks = [
+    sb.from('houses').select('name').then(r=>({k:'houses',r})),
+    sb.from('games').select('*').order('name').then(r=>({k:'games',r})),
+    sb.from('classes').select('class_name').then(r=>({k:'classes',r})),
+    sb.from('app_settings').select('*').eq('id',true).maybeSingle().then(r=>({k:'settings',r})),
+  ];
+  if(state.role==='admin'){
+    tasks.push(sb.from('admins').select('*').order('name').then(r=>({k:'admins',r})));
+    tasks.push(sb.from('housemasters').select('*').order('house').then(r=>({k:'housemasters',r})));
+  }
+  const results = await Promise.all(tasks);
+  for(const {k,r} of results){
+    if(r.error){ showToast(`Couldn't load ${k}: ${errMsg(r.error)}`,'error'); continue; }
+    if(k==='settings'){ state.settings = r.data; }
+    else if(k==='classes'){ state.classes = (r.data||[]).map(x=>x.class_name).sort(naturalCompareClass); }
+    else { state[k] = r.data || []; }
+  }
+}
+function gameById(id){ return state.games.find(g=>String(g.id)===String(id)); }
+
+async function fetchStudentsPage(){
+  const f = state.studentsPage.filters;
+  let q = sb.from('students').select('id,name,class,house,gender,roll_number,sr_no,opted_subjects,father_name,mother_name,father_contact,address,grade,access_token', { count:'exact' });
+  if(state.role!=='admin') q = q.eq('house', state.house);
+  else if(f.house) q = q.eq('house', f.house);
+  if(f.gender) q = q.eq('gender', f.gender);
+  if(f.grade) q = q.eq('grade', f.grade);
+  if(f.q) q = q.or(`name.ilike.%${f.q}%,class.ilike.%${f.q}%,sr_no.ilike.%${f.q}%`);
+  const from = state.studentsPage.page * PAGE_SIZE, to = from + PAGE_SIZE - 1;
+  q = q.order('name').range(from, to);
+  const { data, error, count } = await q;
+  if(error){ showToast(errMsg(error),'error'); return; }
+  state.studentsPage.rows = data || [];
+  state.studentsPage.total = count || 0;
+}
+
+async function fetchParticipationsPage(){
+  const f = state.partsPage.filters;
+  let q = sb.from('participations').select(
+    'id,house,created_at,student_id,game_id,group_id,group_label,students(name,class,grade,gender),games(name,category_label,game_type,gender,counts_for_result)',
+    { count:'exact' }
+  );
+  if(state.role!=='admin') q = q.eq('house', state.house);
+  else if(f.house) q = q.eq('house', f.house);
+  if(f.gameId) q = q.eq('game_id', f.gameId);
+  if(f.type){
+    const idsOfType = state.games.filter(g=>g.game_type===f.type).map(g=>g.id);
+    q = q.in('game_id', idsOfType.length ? idsOfType : ['00000000-0000-0000-0000-000000000000']);
+  }
+  const from = state.partsPage.page * PAGE_SIZE, to = from + PAGE_SIZE - 1;
+  q = q.order('created_at', { ascending:false }).range(from, to);
+  const { data, error, count } = await q;
+  if(error){ showToast(errMsg(error),'error'); return; }
+  let rows = data || [];
+  if(f.q){
+    const qq = f.q.toLowerCase();
+    rows = rows.filter(p => (p.students?.name||'').toLowerCase().includes(qq) || (p.games?.name||'').toLowerCase().includes(qq));
+  }
+  state.partsPage.rows = rows;
+  state.partsPage.total = f.q ? rows.length : (count || 0);
+}
+
+async function fetchDashboardData(){
+  const houseEq = (q)=> state.role==='admin' ? q : q.eq('house', state.house);
+  const [studentsCount, gamesCount, partsCount, recent] = await Promise.all([
+    houseEq(sb.from('students').select('id', { count:'exact', head:true })),
+    sb.from('games').select('id', { count:'exact', head:true }),
+    houseEq(sb.from('participations').select('id', { count:'exact', head:true })),
+    houseEq(sb.from('participations').select('id,house,created_at,games(name,game_type),students(name)')).order('created_at',{ascending:false}).limit(10),
+  ]);
+  let houseBreakdown = {};
+  if(state.role==='admin'){
+    const rows = await Promise.all(HOUSE_NAMES.map(h=>
+      sb.from('students').select('id',{count:'exact',head:true}).eq('house',h).then(r=>[h, r.count||0])
+    ));
+    rows.forEach(([h,c])=> houseBreakdown[h]=c);
+  } else {
+    houseBreakdown[state.house] = studentsCount.count || 0;
+  }
+  return {
+    totalStudents: studentsCount.count || 0,
+    totalGames: gamesCount.count || 0,
+    totalParts: partsCount.count || 0,
+    recent: recent.data || [],
+    houseBreakdown,
+  };
+}
+
+async function fetchRosterCounts(){
+  const teamGameIds = state.games.filter(g=>g.game_type==='Team').map(g=>g.id);
+  state.rosterCounts = {};
+  if(!teamGameIds.length) return;
+  let q = sb.from('participations').select('game_id,house').in('game_id', teamGameIds);
+  if(state.role!=='admin') q = q.eq('house', state.house);
+  const { data, error } = await q;
+  if(error){ showToast(errMsg(error),'error'); return; }
+  (data||[]).forEach(row=>{
+    const key = `${row.game_id}|${row.house}`;
+    state.rosterCounts[key] = (state.rosterCounts[key]||0) + 1;
+  });
+}
+
+/* Orphan groups: Grouped-game groups whose member count hasn't reached
+   the game's team_size yet. Backed by the public.orphan_groups view,
+   which runs with the querying user's own RLS (security_invoker), so a
+   housemaster transparently only ever sees their own house's groups. */
+async function renderOrphanGroups(){
+  const area = document.getElementById('orphanGroupsArea');
+  if(!area) return;
+  area.innerHTML = `<div class="loader"><div class="spin"></div></div>`;
+  let q = sb.from('orphan_groups').select('*');
+  if(state.role!=='admin') q = q.eq('house', state.house);
+  const { data, error } = await q.order('house').order('game_name');
+  if(error){
+    area.innerHTML = `<p class="cell-sub">Couldn't load orphan groups: ${esc(errMsg(error))}</p>`;
+    return;
+  }
+  if(!data || !data.length){
+    area.innerHTML = `<p class="cell-sub">No incomplete groups right now.</p>`;
+    return;
+  }
+  area.innerHTML = data.map(o=>`
+    <div class="orphan-card">
+      <b>${esc(o.game_name)}</b> <span class="cell-sub">${esc(o.category_label)}</span>
+      · <span class="pill ${housePillClass(o.house)}" style="padding:1px 7px;">${esc(o.house)}</span>
+      · ${esc(o.group_label || ('Group '+String(o.group_id).slice(0,4)))}
+      — <b class="num">${o.current_size}/${o.required_size}</b> (${o.students_needed} more needed)
+    </div>`).join('');
+}
+
+async function initAppShell(){
+  initTheme();
+  document.getElementById('meAvatar').textContent = initialsOf(state.myName || 'Me');
+  document.getElementById('meName').textContent = state.myName || '—';
+  document.getElementById('meRole').innerHTML = state.role==='admin'
+    ? 'Admin'
+    : `Housemaster · <span class="pill ${housePillClass(state.house)}" style="padding:1px 7px;">${esc(state.house)}</span>`;
+
+  buildNav();
+  document.getElementById('dashRefresh').onclick = async ()=>{ await renderDashboard(); showToast('Refreshed','success'); };
+
+  await loadLookups();
+  populateGradeSelects();
+  switchTab('dashboard');
+}
+function populateGradeSelects(){
+  const opt = `<option value="">Any grade</option>` + GRADES.map(g=>`<option value="${g}">Grade ${g}</option>`).join('');
+  ['studentGradeFilter','gameGradeFilter'].forEach(id=>{ document.getElementById(id).innerHTML = opt; });
+}
+
+async function renderDashboard(){
+  const d = await fetchDashboardData();
+  document.getElementById('statRow').innerHTML = `
+    <div class="card stat-tile"><div class="lbl">Students</div><div class="val num">${d.totalStudents}</div><div class="sub">${state.role==='admin'?'across all houses':'in '+esc(state.house)}</div></div>
+    <div class="card stat-tile"><div class="lbl">Games</div><div class="val num">${d.totalGames}</div><div class="sub">${state.games.filter(g=>g.counts_for_result).length} count toward result</div></div>
+    <div class="card stat-tile"><div class="lbl">Participations</div><div class="val num">${d.totalParts}</div><div class="sub">records logged</div></div>
+    <div class="card stat-tile"><div class="lbl">Limits</div><div class="val num" style="font-size:20px;">${state.settings?state.settings.max_team_games:'—'} / ${state.settings?state.settings.max_individual_games:'—'} / ${state.settings?state.settings.max_grouped_games:'—'}</div><div class="sub">team / individual / grouped per student</div></div>
+  `;
+  const max = Math.max(1, ...Object.values(d.houseBreakdown));
+  document.getElementById('houseBars').innerHTML = Object.keys(d.houseBreakdown).map(h=>`
+      <div class="bar-row">
+        <span class="pill ${housePillClass(h)}">${h}</span>
+        <div class="track"><div class="fill" style="width:${(d.houseBreakdown[h]/max*100).toFixed(0)}%;background:${houseBarColor(h)};"></div></div>
+        <span class="n num">${d.houseBreakdown[h]}</span>
+      </div>`).join('');
+  document.getElementById('recentPartBody').innerHTML = d.recent.length ? d.recent.map(p=>`<tr>
+      <td>${esc(p.students?.name||'—')}</td>
+      <td><span class="pill ${housePillClass(p.house)}">${esc(p.house)}</span></td>
+      <td>${esc(p.games?.name||'—')}</td>
+      <td><span class="chip">${esc(p.games?.game_type||'—')}</span></td>
+      <td class="cell-sub">${fmtDate(p.created_at)}</td>
+    </tr>`).join('') : `<tr><td colspan="5"><div class="empty-state">${icon('empty')}<div class="t">No participations yet</div></div></td></tr>`;
+}
+
+async function renderStudents(){
+  const filterSel = document.getElementById('studentHouseFilter');
+  if(state.role==='admin'){
+    filterSel.innerHTML = `<option value="">All houses</option>` + HOUSE_NAMES.map(h=>`<option value="${h}" ${state.studentsPage.filters.house===h?'selected':''}>${h}</option>`).join('');
+    filterSel.classList.remove('hidden');
+  } else {
+    filterSel.classList.add('hidden');
+  }
+  await drawStudentsTable();
+}
+async function drawStudentsTable(){
+  document.getElementById('studentsBody').innerHTML = `<tr><td colspan="6"><div class="loader"><div class="spin"></div></div></td></tr>`;
+  await fetchStudentsPage();
+  const rows = state.studentsPage.rows;
+  document.getElementById('studentsDesc').textContent = state.role==='admin'
+    ? `${state.studentsPage.total} students match these filters.`
+    : `${state.studentsPage.total} students in ${state.house}.`;
+  const body = document.getElementById('studentsBody');
+  if(!rows.length){ body.innerHTML = `<tr><td colspan="6"><div class="empty-state">${icon('empty')}<div class="t">No students found</div></div></td></tr>`; }
+  else {
+    body.innerHTML = rows.map(s=>`
+      <tr>
+        <td><b>${esc(s.name)}</b><div class="cell-sub">Grade ${esc(s.grade)}</div></td>
+        <td>${esc(s.class)}</td>
+        <td>${s.house?`<span class="pill ${housePillClass(s.house)}">${esc(s.house)}</span>`:'<span class="pill pill-neutral">—</span>'}</td>
+        <td>${esc(s.gender||'—')}</td>
+        <td class="num">${esc(s.roll_number??'—')}</td>
+        <td class="actions">
+          <button class="icon-btn" data-edit-student="${s.id}">${icon('edit')}</button>
+          <button class="icon-btn" data-del-student="${s.id}">${icon('trash')}</button>
+        </td>
+      </tr>`).join('');
+    body.querySelectorAll('[data-edit-student]').forEach(b=>b.onclick=()=>openStudentModal(rows.find(s=>String(s.id)===b.getAttribute('data-edit-student'))));
+    body.querySelectorAll('[data-del-student]').forEach(b=>b.onclick=()=>confirmDeleteStudent(b.getAttribute('data-del-student')));
+  }
+  renderPager('studentsPager', { page: state.studentsPage.page, pageSize: PAGE_SIZE, total: state.studentsPage.total, onPage: async (p)=>{ state.studentsPage.page=p; await drawStudentsTable(); } });
+}
+const onStudentSearch = debounce(async ()=>{ state.studentsPage.filters.q = document.getElementById('studentSearch').value.trim(); state.studentsPage.page=0; await drawStudentsTable(); }, 350);
+document.getElementById('studentSearch').addEventListener('input', onStudentSearch);
+document.getElementById('studentHouseFilter').addEventListener('change', async (e)=>{ state.studentsPage.filters.house = e.target.value; state.studentsPage.page=0; await drawStudentsTable(); });
+document.getElementById('studentGenderFilter').addEventListener('change', async (e)=>{ state.studentsPage.filters.gender = e.target.value; state.studentsPage.page=0; await drawStudentsTable(); });
+document.getElementById('studentGradeFilter').addEventListener('change', async (e)=>{ state.studentsPage.filters.grade = e.target.value; state.studentsPage.page=0; await drawStudentsTable(); });
+document.getElementById('addStudentBtn').onclick = ()=> openStudentModal(null);
+
+function openStudentModal(student){
+  const isEdit = !!student;
+  const lockedHouse = state.role!=='admin';
+  const houseOptions = HOUSE_NAMES.map(h=>`<option value="${h}" ${((student&&student.house===h)||(lockedHouse&&state.house===h))?'selected':''}>${h}</option>`).join('');
+  openModal({
+    title: isEdit ? 'Edit student' : 'Add student',
+    bodyHtml: `
+      <div class="form-grid">
+        <div class="field span2"><label>Full name<span class="req">*</span></label><input class="input" id="f_name" value="${esc(student?.name||'')}" required/></div>
+        <div class="field"><label>Class<span class="req">*</span></label>
+          <select class="select" id="f_class" required>
+            <option value="">Select class</option>
+            ${state.classes.map(c=>`<option value="${esc(c)}" ${student?.class===c?'selected':''}>${esc(c)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>House</label><select class="select" id="f_house" ${lockedHouse?'disabled':''}><option value="">—</option>${houseOptions}</select></div>
+        <div class="field"><label>Gender</label><select class="select" id="f_gender"><option value="">—</option><option value="Boy" ${student?.gender==='Boy'?'selected':''}>Boy</option><option value="Girl" ${student?.gender==='Girl'?'selected':''}>Girl</option></select></div>
+        <div class="field"><label>Roll number</label><input class="input" type="number" id="f_roll" value="${student?.roll_number??''}"/></div>
+        <div class="field"><label>SR No.</label><input class="input" id="f_sr" value="${esc(student?.sr_no||'')}"/></div>
+        <div class="field"><label>Opted subjects</label><input class="input" id="f_subjects" placeholder="comma separated" value="${esc((student?.opted_subjects||[]).join(', '))}"/></div>
+        <div class="field"><label>Father's name</label><input class="input" id="f_father" value="${esc(student?.father_name||'')}"/></div>
+        <div class="field"><label>Mother's name</label><input class="input" id="f_mother" value="${esc(student?.mother_name||'')}"/></div>
+        <div class="field"><label>Father's contact</label><input class="input" id="f_contact" value="${esc(student?.father_contact||'')}"/></div>
+        <div class="field span2"><label>Address</label><input class="input" id="f_address" value="${esc(student?.address||'')}"/></div>
+        ${isEdit?`<div class="field span2"><label>Access token</label><div class="uid-box"><code>${esc(student.access_token)}</code></div></div>`:''}
+      </div>`,
+    footHtml: `<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="saveBtn">${isEdit?'Save changes':'Add student'}</button>`,
+    onMount: ()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      ['f_name','f_father','f_mother'].forEach(id=>{
+          const el = document.getElementById(id);
+          el.addEventListener('input', ()=>{
+          const start = el.selectionStart, end = el.selectionEnd;
+          el.value = el.value.toUpperCase();
+          el.setSelectionRange(start, end);
+        });
+      });
+      document.getElementById('saveBtn').onclick = async ()=>{
+        const payload = {
+          name: document.getElementById('f_name').value.trim(),
+          class: document.getElementById('f_class').value.trim(),
+          house: document.getElementById('f_house').value || null,
+          gender: document.getElementById('f_gender').value || null,
+          roll_number: document.getElementById('f_roll').value ? Number(document.getElementById('f_roll').value) : null,
+          sr_no: document.getElementById('f_sr').value.trim() || null,
+          opted_subjects: document.getElementById('f_subjects').value.split(',').map(s=>s.trim()).filter(Boolean),
+          father_name: document.getElementById('f_father').value.trim() || null,
+          mother_name: document.getElementById('f_mother').value.trim() || null,
+          father_contact: document.getElementById('f_contact').value.trim() || null,
+          address: document.getElementById('f_address').value.trim() || null,
+        };
+        if(!payload.name || !payload.class){ showToast('Name and class are required','error'); return; }
+        if(lockedHouse) payload.house = state.house;
+        const btn = document.getElementById('saveBtn'); btn.disabled=true; btn.textContent='Saving…';
+        const q = isEdit ? sb.from('students').update(payload).eq('id', student.id) : sb.from('students').insert(payload);
+        const { error } = await q;
+        btn.disabled=false; btn.textContent=isEdit?'Save changes':'Add student';
+        if(error){ showToast(errMsg(error),'error'); return; }
+        showToast(isEdit?'Student updated':'Student added','success');
+        closeModal();
+        await drawStudentsTable();
+      };
+    }
+  });
+}
+function confirmDeleteStudent(id){
+  const s = state.studentsPage.rows.find(r=>String(r.id)===String(id));
+  openModal({
+    title:'Remove student?',
+    bodyHtml:`<p>This permanently removes <b>${esc(s?.name)}</b> and every participation record attached to them.</p>`,
+    footHtml:`<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-danger" id="confirmBtn">Remove</button>`,
+    onMount:()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      document.getElementById('confirmBtn').onclick = async ()=>{
+        const { error } = await sb.from('students').delete().eq('id', id);
+        if(error){ showToast(errMsg(error),'error'); return; }
+        showToast('Student removed','success');
+        closeModal(); await drawStudentsTable();
+      };
+    }
+  });
+}
+
+function renderGames(){
+  document.getElementById('addGameBtn').classList.toggle('hidden', state.role!=='admin');
+  drawGamesTable();
+}
+function gamesFiltered(){
+  const f = state.gameFilters;
+  const qq = f.q.toLowerCase();
+  return state.games.filter(g=>{
+    if(f.type && g.game_type!==f.type) return false;
+    if(f.gender && g.gender!==f.gender) return false;
+    if(f.grade && !(g.eligible_grades||[]).includes(f.grade)) return false;
+    if(qq && !`${g.name} ${g.category_label}`.toLowerCase().includes(qq)) return false;
+    return true;
+  });
+}
+function drawGamesTable(){
+  const games = gamesFiltered();
+  const body = document.getElementById('gamesBody');
+  if(!games.length){ body.innerHTML = `<tr><td colspan="8"><div class="empty-state">${icon('empty')}<div class="t">No games match these filters</div></div></td></tr>`; return; }
+  body.innerHTML = games.map(g=>`
+    <tr>
+      <td><b>${esc(g.name)}</b></td>
+      <td>${esc(g.category_label)}</td>
+      <td><span class="chip">${esc(g.game_type)}</span></td>
+      <td>${esc(g.gender)}</td>
+      <td>${(g.eligible_grades||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join(' ')}</td>
+      <td>${g.counts_for_result?`<span class="pill pill-good">${icon('check')} Yes</span>`:`<span class="pill pill-neutral">No</span>`}</td>
+      <td class="num">${g.team_size??'—'}${(g.team_size && g.game_type==='Grouped')?' <span class="cell-sub">/ group</span>':''}</td>
+      <td class="actions">
+        ${state.role==='admin'?`<button class="icon-btn" data-edit-game="${g.id}">${icon('edit')}</button><button class="icon-btn" data-del-game="${g.id}">${icon('trash')}</button>`:''}
+      </td>
+    </tr>`).join('');
+  body.querySelectorAll('[data-edit-game]').forEach(b=>b.onclick=()=>openGameModal(gameById(b.getAttribute('data-edit-game'))));
+  body.querySelectorAll('[data-del-game]').forEach(b=>b.onclick=()=>confirmDeleteGame(b.getAttribute('data-del-game')));
+}
+document.getElementById('gameSearch').addEventListener('input', debounce((e)=>{ state.gameFilters.q=e.target.value.trim(); drawGamesTable(); },250));
+document.getElementById('gameTypeFilter').addEventListener('change', e=>{ state.gameFilters.type=e.target.value; drawGamesTable(); });
+document.getElementById('gameGenderFilter').addEventListener('change', e=>{ state.gameFilters.gender=e.target.value; drawGamesTable(); });
+document.getElementById('gameGradeFilter').addEventListener('change', e=>{ state.gameFilters.grade=e.target.value; drawGamesTable(); });
+document.getElementById('addGameBtn').onclick = ()=> openGameModal(null);
+
+function openGameModal(game){
+  const isEdit = !!game;
+  openModal({
+    title: isEdit?'Edit game':'Add game',
+    bodyHtml:`
+      <div class="form-grid">
+        <div class="field span2"><label>Name<span class="req">*</span></label><input class="input" id="g_name" value="${esc(game?.name||'')}" placeholder="e.g. Kho Kho"/></div>
+        <div class="field"><label>Type<span class="req">*</span></label>
+          <select class="select" id="g_type"><option value="Individual" ${game?.game_type==='Individual'?'selected':''}>Individual</option><option value="Team" ${game?.game_type==='Team'?'selected':''}>Team</option><option value="Grouped" ${game?.game_type==='Grouped'?'selected':''}>Grouped</option></select>
+        </div>
+        <div class="field"><label>Gender<span class="req">*</span></label>
+          <select class="select" id="g_gender"><option value="Common" ${game?.gender==='Common'?'selected':''}>Common</option><option value="Boys" ${game?.gender==='Boys'?'selected':''}>Boys</option><option value="Girls" ${game?.gender==='Girls'?'selected':''}>Girls</option></select>
+        </div>
+        <div class="field span2"><label>Category label<span class="req">*</span></label><input class="input" id="g_cat" placeholder="e.g. Class 3 to 5" value="${esc(game?.category_label||'')}"/></div>
+        <div class="field span2"><label>Eligible grades<span class="req">*</span></label><input class="input" id="g_grades" placeholder="comma separated, e.g. 3,4,5" value="${esc((game?.eligible_grades||[]).join(', '))}"/></div>
+        <div class="field" id="g_teamsize_wrap"><label id="g_teamsize_label">Team size (per house)</label><input class="input" type="number" min="1" id="g_teamsize" value="${game?.team_size??''}"/></div>
+        <div class="field"><label>Counts toward result</label><label class="switch" style="margin-top:6px;"><input type="checkbox" id="g_counts" ${game?(game.counts_for_result?'checked':''):'checked'}/><span class="track"></span></label></div>
+      </div>`,
+    footHtml:`<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="saveBtn">${isEdit?'Save changes':'Add game'}</button>`,
+    onMount:()=>{
+      const typeSel = document.getElementById('g_type');
+      const teamWrap = document.getElementById('g_teamsize_wrap');
+      const teamLabel = document.getElementById('g_teamsize_label');
+      function syncTeam(){
+        const isTeam = typeSel.value==='Team';
+        const isGrouped = typeSel.value==='Grouped';
+        teamWrap.style.display = (isTeam||isGrouped) ? '' : 'none';
+        teamLabel.textContent = isGrouped ? 'Group size (students per group)' : 'Team size (per house)';
+      }
+      typeSel.addEventListener('change', syncTeam); syncTeam();
+      document.getElementById('cancelBtn').onclick = closeModal;
+      document.getElementById('saveBtn').onclick = async ()=>{
+        const game_type = typeSel.value;
+        const payload = {
+          name: document.getElementById('g_name').value.trim(),
+          game_type,
+          category_label: document.getElementById('g_cat').value.trim(),
+          eligible_grades: document.getElementById('g_grades').value.split(',').map(s=>s.trim()).filter(Boolean),
+          gender: document.getElementById('g_gender').value,
+          counts_for_result: document.getElementById('g_counts').checked,
+          team_size: (game_type==='Team'||game_type==='Grouped') ? (Number(document.getElementById('g_teamsize').value)||null) : null,
+        };
+        if(!payload.name || !payload.category_label || !payload.eligible_grades.length){ showToast('Name, category and at least one eligible grade are required','error'); return; }
+        if((payload.game_type==='Team'||payload.game_type==='Grouped') && !payload.team_size){ showToast('Team and Grouped games need a size','error'); return; }
+        const btn = document.getElementById('saveBtn'); btn.disabled=true; btn.textContent='Saving…';
+        const q = isEdit ? sb.from('games').update(payload).eq('id', game.id) : sb.from('games').insert(payload);
+        const { error } = await q;
+        btn.disabled=false; btn.textContent=isEdit?'Save changes':'Add game';
+        if(error){ showToast(errMsg(error),'error'); return; }
+        showToast(isEdit?'Game updated':'Game added','success');
+        closeModal();
+        const { data } = await sb.from('games').select('*').order('name');
+        state.games = data || [];
+        drawGamesTable();
+      };
+    }
+  });
+}
+function confirmDeleteGame(id){
+  const g = gameById(id);
+  openModal({
+    title:'Remove game?',
+    bodyHtml:`<p>This permanently removes <b>${esc(g?.name)}</b> and every participation recorded for it.</p>`,
+    footHtml:`<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-danger" id="confirmBtn">Remove</button>`,
+    onMount:()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      document.getElementById('confirmBtn').onclick = async ()=>{
+        const { error } = await sb.from('games').delete().eq('id', id);
+        if(error){ showToast(errMsg(error),'error'); return; }
+        showToast('Game removed','success');
+        closeModal();
+        const { data } = await sb.from('games').select('*').order('name');
+        state.games = data || [];
+        drawGamesTable();
+      };
+    }
+  });
+}
+
+async function renderParticipations(){
+  const houseSel = document.getElementById('partHouseFilter');
+  if(state.role==='admin'){
+    houseSel.innerHTML = `<option value="">Any house</option>` + HOUSE_NAMES.map(h=>`<option value="${h}">${h}</option>`).join('');
+    houseSel.classList.remove('hidden');
+  } else { houseSel.classList.add('hidden'); }
+  const gameSel = document.getElementById('partGameFilter');
+  gameSel.innerHTML = `<option value="">Any game</option>` + state.games.map(g=>`<option value="${g.id}">${esc(g.name)} · ${esc(g.category_label)}</option>`).join('');
+
+  await fetchRosterCounts();
+  drawRosterGrid();
+  await renderOrphanGroups();
+  await drawPartsTable();
+}
+function drawRosterGrid(){
+  const teamGames = state.games.filter(g=>g.game_type==='Team');
+  const houses = state.role==='admin' ? HOUSE_NAMES : [state.house];
+  const cards = [];
+  teamGames.forEach(g=>{
+    houses.forEach(h=>{
+      const count = state.rosterCounts[`${g.id}|${h}`] || 0;
+      const pct = Math.min(100, (count/(g.team_size||1))*100);
+      cards.push(`<div class="roster-card">
+        <div class="top"><span>${esc(g.name)} <span class="cell-sub">· ${esc(h)}</span></span><span class="num">${count}/${g.team_size}</span></div>
+        <div class="track"><div class="fill" style="width:${pct}%;background:${houseBarColor(h)};"></div></div>
+      </div>`);
+    });
+  });
+  document.getElementById('rosterGrid').innerHTML = cards.length ? cards.join('') : `<p class="cell-sub">No team games yet.</p>`;
+}
+async function drawPartsTable(){
+  document.getElementById('partsBody').innerHTML = `<tr><td colspan="8"><div class="loader"><div class="spin"></div></div></td></tr>`;
+  await fetchParticipationsPage();
+  const rows = state.partsPage.rows;
+  document.getElementById('partsDesc').textContent = state.role==='admin'
+    ? `${state.partsPage.total} records match these filters.`
+    : `${state.partsPage.total} records for ${state.house}.`;
+  const body = document.getElementById('partsBody');
+  if(!rows.length){ body.innerHTML = `<tr><td colspan="8"><div class="empty-state">${icon('empty')}<div class="t">No participations found</div></div></td></tr>`; }
+  else {
+    body.innerHTML = rows.map(p=>`<tr>
+      <td><b>${esc(p.students?.name||'Unknown')}</b></td>
+      <td>${esc(p.students?.grade||'—')}</td>
+      <td><span class="pill ${housePillClass(p.house)}">${esc(p.house)}</span></td>
+      <td>${esc(p.games?.name||'Unknown')}<div class="cell-sub">${esc(p.games?.category_label||'')}</div></td>
+      <td><span class="chip">${esc(p.games?.game_type||'—')}</span></td>
+      <td class="cell-sub">${p.group_id ? esc(p.group_label || ('Group '+String(p.group_id).slice(0,4))) : '—'}</td>
+      <td class="cell-sub">${fmtDate(p.created_at)}</td>
+      <td class="actions"><button class="icon-btn" data-del-part="${p.id}">${icon('trash')}</button></td>
+    </tr>`).join('');
+    body.querySelectorAll('[data-del-part]').forEach(b=>b.onclick=()=>confirmDeletePart(b.getAttribute('data-del-part')));
+  }
+  renderPager('partsPager', { page: state.partsPage.page, pageSize: PAGE_SIZE, total: state.partsPage.total, onPage: async (p)=>{ state.partsPage.page=p; await drawPartsTable(); } });
+}
+const onPartSearch = debounce(async ()=>{ state.partsPage.filters.q = document.getElementById('partSearch').value.trim(); state.partsPage.page=0; await drawPartsTable(); }, 350);
+document.getElementById('partSearch').addEventListener('input', onPartSearch);
+document.getElementById('partHouseFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.house=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
+document.getElementById('partGameFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.gameId=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
+document.getElementById('partTypeFilter').addEventListener('change', async (e)=>{ state.partsPage.filters.type=e.target.value; state.partsPage.page=0; await drawPartsTable(); });
+document.getElementById('addPartByStudentBtn').onclick = ()=> openStudentWiseModal();
+document.getElementById('addPartByGameBtn').onclick = ()=> openGameWiseModal();
+
+/* ---------------------------------------------------------------------
+   Eligibility helpers shared by both participation-recording interfaces
+--------------------------------------------------------------------- */
+function studentGenderMatchesGame(game, studentGender){
+  if(!game || game.gender==='Common') return true;
+  if(game.gender==='Boys') return studentGender==='Boy';
+  if(game.gender==='Girls') return studentGender==='Girl';
+  return true;
+}
+function isStudentEligibleForGame(student, game){
+  if(!student || !game) return false;
+  const grade = String(student.grade ?? gradeOf(student.class) ?? '');
+  if(!grade || !(game.eligible_grades||[]).map(String).includes(grade)) return false;
+  return studentGenderMatchesGame(game, student.gender);
+}
+
+/* =======================================================================
+   STUDENT-WISE participation recording
+   Search a student, see every game they're eligible for (segregated by
+   type), check/uncheck, save. Caps (max individual/team/grouped games,
+   team_size per house, group_size per group) are enforced live as
+   checkboxes/radios are toggled.
+======================================================================= */
+function openStudentWiseModal(){
+  let student = null;
+  let checked = new Set();        // game ids currently checked in the UI (Individual + Team + Grouped)
+  let initial = new Set();        // game ids the student was already in, on load
+  let houseTeamCounts = {};       // game_id -> current count of that game's roster for the student's house
+  let groupsByGame = {};          // gameId -> { group_id: { group_id, group_label, members:[{id,name}] } }
+  let groupChoice = {};           // gameId -> { groupId, label, isNew }
+  let initialGroupChoice = {};    // gameId -> groupId the student started in (or null)
+
+  openModal({
+    title: 'Record participation — by student',
+    wide: true,
+    bodyHtml: `
+      <div class="field"><label>Student<span class="req">*</span></label><div id="spw_student_cb"></div></div>
+      <div id="spw_area"><p class="cell-sub">Search for a student to see the games they're eligible for.</p></div>
+    `,
+    footHtml: `<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="spwSaveBtn" disabled>Save participations</button>`,
+    onMount: ()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      const saveBtn = document.getElementById('spwSaveBtn');
+
+      mountServerCombobox('spw_student_cb', {
+        placeholder:'Type a student name…', minChars:2,
+        fetcher: async (q)=>{
+          let query = sb.from('students').select('id,name,class,house,gender,grade').ilike('name', `%${q}%`).limit(20);
+          if(state.role!=='admin') query = query.eq('house', state.house);
+          const { data, error } = await query;
+          if(error){ showToast(errMsg(error),'error'); return []; }
+          return data || [];
+        },
+        filterText: s=>`${s.name} (${s.class})`,
+        render: s=>`${esc(s.name)}<span class="s">${esc(s.class)} (Grade ${esc(s.grade)}) · ${esc(s.house||'no house')} · ${esc(s.gender||'—')}</span>`,
+        onSelect: async (s)=>{
+          if(!s) return;
+          student = s;
+          await loadForStudent();
+        },
+      });
+
+      async function loadForStudent(){
+        document.getElementById('spw_area').innerHTML = `<div class="loader"><div class="spin"></div></div>`;
+        saveBtn.disabled = true;
+        const [partsRes, houseRes] = await Promise.all([
+          sb.from('participations').select('id,game_id,group_id').eq('student_id', student.id),
+          sb.from('participations').select('game_id').eq('house', student.house || '__none__'),
+        ]);
+        if(partsRes.error) showToast(errMsg(partsRes.error),'error');
+        if(houseRes.error) showToast(errMsg(houseRes.error),'error');
+        initial = new Set((partsRes.data||[]).map(p=>p.game_id));
+        checked = new Set(initial);
+        houseTeamCounts = {};
+        (houseRes.data||[]).forEach(r=>{ houseTeamCounts[r.game_id] = (houseTeamCounts[r.game_id]||0)+1; });
+
+        const myGroupIdByGame = {};
+        (partsRes.data||[]).forEach(p=>{ if(p.group_id) myGroupIdByGame[p.game_id]=p.group_id; });
+
+        const groupedGames = state.games.filter(g=>g.game_type==='Grouped' && isStudentEligibleForGame(student, g));
+        groupsByGame = {};
+        groupChoice = {};
+        initialGroupChoice = {};
+
+        if(groupedGames.length && student.house){
+          const gIds = groupedGames.map(g=>g.id);
+          const { data: gData, error: gErr } = await sb.from('participations')
+            .select('game_id,group_id,group_label,student_id,students(name)')
+            .in('game_id', gIds)
+            .eq('house', student.house);
+          if(gErr) showToast(errMsg(gErr),'error');
+          (gData||[]).forEach(row=>{
+            if(!row.group_id) return;
+            if(!groupsByGame[row.game_id]) groupsByGame[row.game_id] = {};
+            const bucket = groupsByGame[row.game_id];
+            if(!bucket[row.group_id]) bucket[row.group_id] = { group_id: row.group_id, group_label: row.group_label, members: [] };
+            if(row.group_label && !bucket[row.group_id].group_label) bucket[row.group_id].group_label = row.group_label;
+            bucket[row.group_id].members.push({ id: row.student_id, name: row.students?.name || '—' });
+          });
+        }
+        groupedGames.forEach(g=>{
+          const gid = myGroupIdByGame[g.id] || null;
+          groupChoice[g.id] = gid ? { groupId: gid, label:'', isNew:false } : { groupId:null, label:'', isNew:false };
+          initialGroupChoice[g.id] = gid;
+        });
+
+        render();
+      }
+
+      function render(){
+        const games = state.games.filter(g=>isStudentEligibleForGame(student, g));
+        const indiv = games.filter(g=>g.game_type==='Individual');
+        const team = games.filter(g=>g.game_type==='Team');
+        const grouped = games.filter(g=>g.game_type==='Grouped');
+        const maxIndiv = state.settings?.max_individual_games ?? 0;
+        const maxTeam = state.settings?.max_team_games ?? 0;
+        const maxGrouped = state.settings?.max_grouped_games ?? 0;
+        const checkedIndivCount = [...checked].filter(id=>gameById(id)?.game_type==='Individual').length;
+        const checkedTeamCount = [...checked].filter(id=>gameById(id)?.game_type==='Team').length;
+        const checkedGroupedCount = [...checked].filter(id=>gameById(id)?.game_type==='Grouped').length;
+
+        function rowHtml(g){
+          const isChecked = checked.has(g.id);
+          let disabled=false, reason='';
+          if(!isChecked){
+            if(g.game_type==='Individual' && checkedIndivCount>=maxIndiv){ disabled=true; reason=`Max ${maxIndiv} individual games reached`; }
+            if(g.game_type==='Team'){
+              if(checkedTeamCount>=maxTeam){ disabled=true; reason=`Max ${maxTeam} team games reached`; }
+              else if((houseTeamCounts[g.id]||0) >= (g.team_size||0)){ disabled=true; reason=`${esc(student.house||'House')} roster full (${g.team_size}/${g.team_size})`; }
+            }
+          }
+          return `<label class="check-row ${disabled?'disabled':''}">
+            <input type="checkbox" data-gid="${g.id}" ${isChecked?'checked':''} ${disabled?'disabled':''}/>
+            <span class="rname">${esc(g.name)} <span class="cell-sub">${esc(g.category_label)} · ${esc(g.gender)}${g.game_type==='Team'?` · team of ${g.team_size}`:''}</span></span>
+            ${disabled?`<span class="pill pill-bad">${esc(reason)}</span>`:(isChecked?`<span class="pill pill-good">${icon('check')} Added</span>`:'')}
+          </label>`;
+        }
+
+        function groupedBlockHtml(g){
+          const myChoice = groupChoice[g.id] || { groupId:null, label:'', isNew:false };
+          const bucket = groupsByGame[g.id] || {};
+          const existingGroups = Object.values(bucket);
+          const atCap = !checked.has(g.id) && checkedGroupedCount>=maxGrouped;
+          const optionsHtml = existingGroups.map(group=>{
+            const isMine = myChoice.groupId===group.group_id && !myChoice.isNew;
+            const full = group.members.length >= g.team_size && !isMine;
+            const names = group.members.map(m=>esc(m.name)).join(', ') || '—';
+            const rowDisabled = (full && !isMine) || (atCap && !isMine);
+            return `<label class="check-row ${rowDisabled?'disabled':''}">
+              <input type="radio" name="spw_grp_${g.id}" value="${esc(group.group_id)}" ${isMine?'checked':''} ${rowDisabled?'disabled':''} data-gid="${g.id}" data-mode="existing"/>
+              <span class="rname">${esc(group.group_label || ('Group '+group.group_id.slice(0,4)))} <span class="cell-sub">${group.members.length}/${g.team_size} · ${names}</span></span>
+              ${full && !isMine ? `<span class="pill pill-bad">Full</span>` : (isMine?`<span class="pill pill-good">${icon('check')} Your group</span>`:'')}
+            </label>`;
+          }).join('');
+          const isNewSelected = !!myChoice.isNew;
+          const noneSelected = !myChoice.groupId && !myChoice.isNew;
+          return `<div class="pw-list" style="margin-bottom:8px;">
+            <div style="padding:4px 2px 8px;font-weight:700;font-size:13px;">${esc(g.name)} <span class="cell-sub" style="font-weight:600;">${esc(g.category_label)} · ${esc(g.gender)} · groups of ${g.team_size}</span></div>
+            ${optionsHtml}
+            <label class="check-row ${(atCap && !isNewSelected)?'disabled':''}">
+              <input type="radio" name="spw_grp_${g.id}" value="__new__" ${isNewSelected?'checked':''} ${(atCap && !isNewSelected)?'disabled':''} data-gid="${g.id}" data-mode="new"/>
+              <span class="rname">Start a new group</span>
+            </label>
+            ${isNewSelected?`<div class="field" style="padding-left:28px;margin-top:-2px;"><input class="input" type="text" placeholder="Group name (optional)" id="spw_grp_label_${g.id}" value="${esc(myChoice.label||'')}"/></div>`:''}
+            <label class="check-row">
+              <input type="radio" name="spw_grp_${g.id}" value="__none__" ${noneSelected?'checked':''} data-gid="${g.id}" data-mode="none"/>
+              <span class="rname">Not in this game</span>
+            </label>
+          </div>`;
+        }
+
+        document.getElementById('spw_area').innerHTML = `
+          <div class="pw-info"><b>${esc(student.name)}</b> <span class="cell-sub">· ${esc(student.class)} (Grade ${esc(student.grade)}) · <span class="pill ${housePillClass(student.house)}" style="padding:1px 7px;">${esc(student.house||'—')}</span> · ${esc(student.gender||'—')}</span></div>
+          <div class="pw-section">
+            <div class="pw-section-head"><h4>Individual games</h4><span class="cell-sub num">${checkedIndivCount} / ${maxIndiv}</span></div>
+            <div class="pw-list">${indiv.length?indiv.map(rowHtml).join(''):'<p class="cell-sub">No individual games this student is eligible for.</p>'}</div>
+          </div>
+          <div class="pw-section">
+            <div class="pw-section-head"><h4>Team games</h4><span class="cell-sub num">${checkedTeamCount} / ${maxTeam}</span></div>
+            <div class="pw-list">${team.length?team.map(rowHtml).join(''):'<p class="cell-sub">No team games this student is eligible for.</p>'}</div>
+          </div>
+          <div class="pw-section">
+            <div class="pw-section-head"><h4>Grouped games</h4><span class="cell-sub num">${checkedGroupedCount} / ${maxGrouped}</span></div>
+            ${grouped.length?grouped.map(groupedBlockHtml).join(''):'<p class="cell-sub">No grouped games this student is eligible for.</p>'}
+          </div>
+        `;
+        document.getElementById('spw_area').querySelectorAll('input[type=checkbox]').forEach(cb=>{
+          cb.addEventListener('change', ()=>{
+            const gid = cb.getAttribute('data-gid');
+            const g = gameById(gid);
+            if(cb.checked){
+              checked.add(gid);
+              if(g?.game_type==='Team') houseTeamCounts[gid] = (houseTeamCounts[gid]||0)+1;
+            } else {
+              checked.delete(gid);
+              if(g?.game_type==='Team') houseTeamCounts[gid] = Math.max(0,(houseTeamCounts[gid]||0)-1);
+            }
+            render();
+          });
+        });
+        document.getElementById('spw_area').querySelectorAll('input[type=radio]').forEach(rb=>{
+          rb.addEventListener('change', ()=>{
+            const gid = rb.getAttribute('data-gid');
+            const mode = rb.getAttribute('data-mode');
+            if(mode==='none'){
+              checked.delete(gid);
+              groupChoice[gid] = { groupId:null, label:'', isNew:false };
+            } else if(mode==='new'){
+              checked.add(gid);
+              const prev = groupChoice[gid];
+              groupChoice[gid] = { groupId: (prev && prev.isNew ? prev.groupId : crypto.randomUUID()), label:'', isNew:true };
+            } else {
+              checked.add(gid);
+              groupChoice[gid] = { groupId: rb.value, label:'', isNew:false };
+            }
+            render();
+          });
+        });
+        document.getElementById('spw_area').querySelectorAll('[id^="spw_grp_label_"]').forEach(inp=>{
+          const gid = inp.id.replace('spw_grp_label_','');
+          inp.addEventListener('input', ()=>{ if(groupChoice[gid]) groupChoice[gid].label = inp.value; });
+        });
+        saveBtn.disabled = false;
+      }
+
+      saveBtn.onclick = async ()=>{
+        if(!student){ showToast('Pick a student first','error'); return; }
+        const toAdd = [...checked].filter(id=>!initial.has(id));
+        const toRemove = [...initial].filter(id=>!checked.has(id));
+        // A Grouped game the student stays checked into, but whose group
+        // changed, is a remove-then-add so the new group_id takes effect.
+        [...checked].filter(id=>initial.has(id)).forEach(id=>{
+          const g = gameById(id);
+          if(g?.game_type==='Grouped'){
+            const prevGroup = initialGroupChoice[id] || null;
+            const nowGroup = (groupChoice[id] && groupChoice[id].groupId) || null;
+            if(prevGroup !== nowGroup){
+              toRemove.push(id);
+              toAdd.push(id);
+            }
+          }
+        });
+        if(!toAdd.length && !toRemove.length){ showToast('No changes to save','info'); closeModal(); return; }
+        saveBtn.disabled = true; saveBtn.textContent='Saving…';
+        let ok = true;
+        if(toRemove.length){
+          const { error } = await sb.from('participations').delete().eq('student_id', student.id).in('game_id', toRemove);
+          if(error){ showToast(errMsg(error),'error'); ok=false; }
+        }
+        if(ok && toAdd.length){
+          const rows = toAdd.map(gid=>{
+            const g = gameById(gid);
+            const row = { student_id: student.id, game_id: gid, recorded_by: state.userId };
+            if(g?.game_type==='Grouped'){
+              const choice = groupChoice[gid];
+              row.group_id = (choice && choice.groupId) || crypto.randomUUID();
+              row.group_label = (choice && choice.label) || null;
+            }
+            return row;
+          });
+          const { error } = await sb.from('participations').insert(rows);
+          if(error){ showToast(errMsg(error),'error'); ok=false; }
+        }
+        saveBtn.disabled=false; saveBtn.textContent='Save participations';
+        if(!ok) return;
+        showToast('Participations updated','success');
+        closeModal();
+        await renderParticipations();
+      };
+    }
+  });
+}
+
+/* =======================================================================
+   GAME-WISE participation recording
+   Pick a game, see every eligible student (own house for housemasters,
+   optionally filtered by house for admins), check/uncheck, save. Caps
+   are enforced live, same as the student-wise view.
+
+   For a Grouped game this view switches to a groups manager instead:
+   existing groups per house are shown as cards (with a remove-member
+   and a disband-group action), and a "start a new group" panel lets you
+   pick exactly team_size ungrouped, eligible students and create a
+   group — applied immediately rather than through the bulk Save button.
+======================================================================= */
+function openGameWiseModal(){
+  let game = null;
+  let houseFilter = '';
+  let students = [];
+  let checked = new Set();     // student ids currently checked for this game (Individual/Team only)
+  let initial = new Set();     // student ids already in this game, on load (Individual/Team only)
+  let houseCounts = {};        // house -> current roster count for this game (team games)
+  let otherCounts = {};        // student_id -> { individual, team, grouped } counts in OTHER games
+
+  // Grouped-game-only state
+  let groupsByHouse = {};      // house -> { group_id: { label, members:[{id,name}] } }
+  let newGroupHouse = '';
+  let newGroupSelection = new Set();
+  let newGroupLabel = '';
+
+  openModal({
+    title: 'Record participation — by game',
+    wide: true,
+    bodyHtml: `
+      <div class="form-grid">
+        <div class="field ${state.role==='admin'?'':'span2'}"><label>Game<span class="req">*</span></label><div id="gw_game_cb"></div></div>
+        <div class="field ${state.role==='admin'?'':'hidden'}"><label>House</label><select class="select" id="gw_house_filter"><option value="">All houses</option>${HOUSE_NAMES.map(h=>`<option value="${h}">${h}</option>`).join('')}</select></div>
+      </div>
+      <div id="gw_area"><p class="cell-sub">Search and select a game to see eligible students.</p></div>
+    `,
+    footHtml: `<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-primary" id="gwSaveBtn" disabled>Save participations</button>`,
+    onMount: ()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      const saveBtn = document.getElementById('gwSaveBtn');
+
+      if(state.role==='admin'){
+        document.getElementById('gw_house_filter').addEventListener('change', async (e)=>{
+          houseFilter = e.target.value;
+          if(game) await loadForGame();
+        });
+      }
+
+      mountCombobox('gw_game_cb', {
+        items: state.games,
+        placeholder:'Search game by name…',
+        filterText: g=>`${g.name} ${g.category_label}`,
+        render: g=>`${esc(g.name)}<span class="s">${esc(g.category_label)} · ${esc(g.gender)} · ${esc(g.game_type)} · grades ${(g.eligible_grades||[]).join(',')}</span>`,
+        onSelect: async (g)=>{
+          if(!g) return;
+          game = g;
+          await loadForGame();
+        },
+      });
+
+      async function loadForGame(){
+        document.getElementById('gw_area').innerHTML = `<div class="loader"><div class="spin"></div></div>`;
+        saveBtn.disabled = true;
+
+        let sq = sb.from('students').select('id,name,class,house,gender,grade');
+        if(state.role!=='admin') sq = sq.eq('house', state.house);
+        else if(houseFilter) sq = sq.eq('house', houseFilter);
+        if(game.gender && game.gender!=='Common') sq = sq.eq('gender', game.gender==='Boys'?'Boy':'Girl');
+        if(game.eligible_grades && game.eligible_grades.length) sq = sq.in('grade', game.eligible_grades);
+        sq = sq.order('class').order('name');
+        const { data: studentsData, error: sErr } = await sq;
+        if(sErr){ showToast(errMsg(sErr),'error'); students=[]; } else { students = studentsData || []; }
+
+        const ids = students.map(s=>s.id);
+        const [partsForGameRes, otherPartsRes] = await Promise.all([
+          sb.from('participations').select('student_id,house,group_id,group_label').eq('game_id', game.id),
+          ids.length ? sb.from('participations').select('student_id,game_id,games(game_type)').in('student_id', ids) : Promise.resolve({data:[]}),
+        ]);
+        const partsForGame = partsForGameRes.data || [];
+        initial = new Set(partsForGame.map(p=>p.student_id));
+        checked = new Set(initial);
+        houseCounts = {};
+        groupsByHouse = {};
+        partsForGame.forEach(p=>{
+          houseCounts[p.house] = (houseCounts[p.house]||0)+1;
+          if(game.game_type==='Grouped' && p.group_id){
+            if(!groupsByHouse[p.house]) groupsByHouse[p.house] = {};
+            if(!groupsByHouse[p.house][p.group_id]) groupsByHouse[p.house][p.group_id] = { label: p.group_label, members: [] };
+            if(p.group_label && !groupsByHouse[p.house][p.group_id].label) groupsByHouse[p.house][p.group_id].label = p.group_label;
+          }
+        });
+        if(game.game_type==='Grouped'){
+          partsForGame.forEach(p=>{
+            if(!p.group_id) return;
+            const s = students.find(x=>String(x.id)===String(p.student_id));
+            groupsByHouse[p.house][p.group_id].members.push({ id:p.student_id, name: s?s.name:'(outside current filter)' });
+          });
+        }
+        newGroupHouse = state.role==='admin' ? (houseFilter || HOUSE_NAMES[0]) : state.house;
+        newGroupSelection = new Set();
+        newGroupLabel = '';
+
+        otherCounts = {};
+        (otherPartsRes.data||[]).forEach(r=>{
+          if(r.game_id === game.id) return;
+          if(!otherCounts[r.student_id]) otherCounts[r.student_id] = { individual:0, team:0, grouped:0 };
+          const t = r.games?.game_type;
+          if(t==='Individual') otherCounts[r.student_id].individual++;
+          else if(t==='Team') otherCounts[r.student_id].team++;
+          else if(t==='Grouped') otherCounts[r.student_id].grouped++;
+        });
+
+        render();
+      }
+
+      function renderGroupedView(){
+        saveBtn.classList.add('hidden');
+        const area = document.getElementById('gw_area');
+        const maxGrouped = state.settings?.max_grouped_games ?? 0;
+        const housesShown = state.role==='admin' ? (houseFilter?[houseFilter]:HOUSE_NAMES) : [state.house];
+
+        const existingHtml = housesShown.map(h=>{
+          const groups = groupsByHouse[h] || {};
+          const cards = Object.entries(groups).map(([gid, grp])=>{
+            const chips = grp.members.map(m=>`<span class="group-chip">${esc(m.name)}<button data-remove-member="${m.id}" title="Remove from group">${icon('close')}</button></span>`).join('');
+            return `<div class="group-card">
+              <div class="top"><span>${esc(grp.label || ('Group '+gid.slice(0,4)))} <span class="cell-sub">${grp.members.length}/${game.team_size}</span></span>
+              <button class="icon-btn btn-sm" data-delete-group="${gid}" data-house="${esc(h)}" title="Disband group">${icon('trash')}</button></div>
+              <div class="group-members">${chips || '<span class="cell-sub">No members</span>'}</div>
+            </div>`;
+          }).join('');
+          return `<div style="margin-bottom:10px;">
+            <div class="cell-sub" style="font-weight:700;margin-bottom:6px;"><span class="pill ${housePillClass(h)}" style="padding:1px 7px;">${esc(h)}</span></div>
+            ${cards || '<p class="cell-sub">No groups yet in this house.</p>'}
+          </div>`;
+        }).join('');
+
+        const candidateHouse = newGroupHouse || housesShown[0] || '';
+        const assignedIds = new Set();
+        Object.values(groupsByHouse).forEach(byGroup=>Object.values(byGroup).forEach(grp=>grp.members.forEach(m=>assignedIds.add(String(m.id)))));
+        const candidates = students.filter(s=>s.house===candidateHouse && !assignedIds.has(String(s.id)));
+
+        const houseSelectHtml = state.role==='admin'
+          ? `<select class="select" id="gw_new_house" style="max-width:160px;">${HOUSE_NAMES.map(h=>`<option value="${h}" ${h===candidateHouse?'selected':''}>${h}</option>`).join('')}</select>`
+          : `<span class="pill ${housePillClass(candidateHouse)}">${esc(candidateHouse)}</span>`;
+
+        const candidateRows = candidates.map(s=>{
+          const c = otherCounts[s.id] || { grouped:0 };
+          const isSel = newGroupSelection.has(String(s.id));
+          const capReached = !isSel && c.grouped>=maxGrouped;
+          const full = !isSel && newGroupSelection.size>=game.team_size;
+          const disabled = capReached || full;
+          return `<label class="check-row ${disabled?'disabled':''}">
+            <input type="checkbox" data-candidate="${s.id}" ${isSel?'checked':''} ${disabled?'disabled':''}/>
+            <span class="rname">${esc(s.name)} <span class="cell-sub">${esc(s.class)} (Grade ${esc(s.grade)})</span></span>
+            ${capReached?`<span class="pill pill-bad">At ${maxGrouped}-game grouped limit</span>`:''}
+          </label>`;
+        }).join('');
+
+        area.innerHTML = `
+          <div class="pw-info"><b>${esc(game.name)}</b> <span class="cell-sub">· ${esc(game.category_label)} · ${esc(game.gender)} · groups of ${game.team_size}</span></div>
+          <div class="pw-section-head"><h4>Existing groups</h4></div>
+          ${existingHtml}
+          <div class="pw-section-head" style="margin-top:4px;"><h4>Start a new group</h4>${houseSelectHtml}</div>
+          <div class="pw-list" style="max-height:260px;">${candidates.length?candidateRows:'<p class="cell-sub">No eligible, ungrouped students in this house.</p>'}</div>
+          <div class="field" style="margin-top:8px;"><input class="input" type="text" id="gw_new_label" placeholder="Group name (optional)" value="${esc(newGroupLabel)}"/></div>
+          <div style="margin-top:8px;"><button class="btn btn-sm" id="gw_create_group" ${newGroupSelection.size!==game.team_size?'disabled':''}>Create group (${newGroupSelection.size}/${game.team_size} selected)</button></div>
+        `;
+
+        const houseSel = document.getElementById('gw_new_house');
+        if(houseSel) houseSel.addEventListener('change', e=>{ newGroupHouse = e.target.value; newGroupSelection = new Set(); renderGroupedView(); });
+        area.querySelectorAll('[data-candidate]').forEach(cb=>{
+          cb.addEventListener('change', ()=>{
+            const sid = cb.getAttribute('data-candidate');
+            if(cb.checked) newGroupSelection.add(sid); else newGroupSelection.delete(sid);
+            renderGroupedView();
+          });
+        });
+        const labelInput = document.getElementById('gw_new_label');
+        if(labelInput) labelInput.addEventListener('input', ()=>{ newGroupLabel = labelInput.value; });
+        area.querySelectorAll('[data-remove-member]').forEach(b=>{
+          b.addEventListener('click', async ()=>{
+            const sid = b.getAttribute('data-remove-member');
+            const { error } = await sb.from('participations').delete().eq('game_id', game.id).eq('student_id', sid);
+            if(error){ showToast(errMsg(error),'error'); return; }
+            showToast('Removed from group','success');
+            await loadForGame();
+            await renderParticipations();
+          });
+        });
+        area.querySelectorAll('[data-delete-group]').forEach(b=>{
+          b.addEventListener('click', ()=>{
+            const gid = b.getAttribute('data-delete-group');
+            const h = b.getAttribute('data-house');
+            openModal({
+              title:'Disband group?',
+              bodyHtml:`<p>This removes every student in this group from <b>${esc(game.name)}</b>.</p>`,
+              footHtml:`<button class="btn btn-ghost" id="cancelBtn2">Cancel</button><button class="btn btn-danger" id="confirmBtn2">Disband</button>`,
+              onMount:()=>{
+                document.getElementById('cancelBtn2').onclick = closeModal;
+                document.getElementById('confirmBtn2').onclick = async ()=>{
+                  const { error } = await sb.from('participations').delete().eq('game_id', game.id).eq('group_id', gid).eq('house', h);
+                  if(error){ showToast(errMsg(error),'error'); return; }
+                  showToast('Group disbanded','success');
+                  closeModal();
+                  await loadForGame();
+                  await renderParticipations();
+                };
+              }
+            });
+          });
+        });
+        const createBtn = document.getElementById('gw_create_group');
+        if(createBtn) createBtn.onclick = async ()=>{
+          if(newGroupSelection.size !== game.team_size){ showToast(`Pick exactly ${game.team_size} students`,'error'); return; }
+          createBtn.disabled = true; createBtn.textContent='Creating…';
+          const newGid = crypto.randomUUID();
+          const rows = [...newGroupSelection].map(sid=>({ student_id: sid, game_id: game.id, group_id: newGid, group_label: newGroupLabel.trim()||null, recorded_by: state.userId }));
+          const { error } = await sb.from('participations').insert(rows);
+          createBtn.disabled = false; createBtn.textContent=`Create group (${newGroupSelection.size}/${game.team_size} selected)`;
+          if(error){ showToast(errMsg(error),'error'); return; }
+          showToast('Group created','success');
+          newGroupSelection = new Set(); newGroupLabel='';
+          await loadForGame();
+          await renderParticipations();
+        };
+      }
+
+      function render(){
+        if(game && game.game_type==='Grouped'){ renderGroupedView(); return; }
+        saveBtn.classList.remove('hidden');
+        const area = document.getElementById('gw_area');
+        const prevList = area.querySelector('.pw-list');
+        const prevScrollTop = prevList ? prevList.scrollTop : 0;
+        if(!students.length){
+          area.innerHTML = `<div class="empty-state">${icon('empty')}<div class="t">No eligible students found</div></div>`;
+          saveBtn.disabled = true;
+          return;
+        }
+        const maxIndiv = state.settings?.max_individual_games ?? 0;
+        const maxTeam = state.settings?.max_team_games ?? 0;
+
+        function rowHtml(s){
+          const isChecked = checked.has(s.id);
+          const c = otherCounts[s.id] || { individual:0, team:0, grouped:0 };
+          let disabled=false, reason='';
+          if(!isChecked){
+            if(game.game_type==='Individual' && c.individual>=maxIndiv){ disabled=true; reason=`At ${maxIndiv}-game individual limit`; }
+            if(game.game_type==='Team'){
+              if(c.team>=maxTeam){ disabled=true; reason=`At ${maxTeam}-game team limit`; }
+              else if((houseCounts[s.house]||0) >= (game.team_size||0)){ disabled=true; reason=`${esc(s.house||'House')} roster full`; }
+            }
+          }
+          return `<label class="check-row ${disabled?'disabled':''}">
+            <input type="checkbox" data-sid="${s.id}" data-house="${esc(s.house||'')}" ${isChecked?'checked':''} ${disabled?'disabled':''}/>
+            <span class="rname">${esc(s.name)} <span class="cell-sub">${esc(s.class)} (Grade ${esc(s.grade)}) · ${esc(s.gender||'—')}</span></span>
+            <span class="pill ${housePillClass(s.house)}" style="padding:1px 7px;">${esc(s.house||'—')}</span>
+            ${disabled?`<span class="pill pill-bad">${esc(reason)}</span>`:(isChecked?`<span class="pill pill-good">${icon('check')} Added</span>`:'')}
+          </label>`;
+        }
+
+        area.innerHTML = `
+          <div class="pw-info"><b>${esc(game.name)}</b> <span class="cell-sub">· ${esc(game.category_label)} · ${esc(game.gender)} · ${esc(game.game_type)}${game.game_type==='Team'?` · team size ${game.team_size} per house`:''}</span></div>
+          <div class="pw-list" style="max-height:360px;">${students.map(rowHtml).join('')}</div>
+        `;
+        const newList = area.querySelector('.pw-list');
+        if(newList) newList.scrollTop = prevScrollTop;
+        area.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+          cb.addEventListener('change', ()=>{
+            const house = cb.getAttribute('data-house');
+            if(cb.checked){
+              checked.add(cb.getAttribute('data-sid'));
+              if(game.game_type==='Team') houseCounts[house] = (houseCounts[house]||0)+1;
+            } else {
+              checked.delete(cb.getAttribute('data-sid'));
+              if(game.game_type==='Team') houseCounts[house] = Math.max(0,(houseCounts[house]||0)-1);
+            }
+            render();
+          });
+        });
+        saveBtn.disabled = false;
+      }
+
+      saveBtn.onclick = async ()=>{
+        if(!game || game.game_type==='Grouped') return;
+        const toAdd = [...checked].filter(id=>!initial.has(id));
+        const toRemove = [...initial].filter(id=>!checked.has(id));
+        if(!toAdd.length && !toRemove.length){ showToast('No changes to save','info'); closeModal(); return; }
+        saveBtn.disabled = true; saveBtn.textContent='Saving…';
+        let ok = true;
+        if(toRemove.length){
+          const { error } = await sb.from('participations').delete().eq('game_id', game.id).in('student_id', toRemove);
+          if(error){ showToast(errMsg(error),'error'); ok=false; }
+        }
+        if(ok && toAdd.length){
+          const rows = toAdd.map(sid=>({ student_id: sid, game_id: game.id, recorded_by: state.userId }));
+          const { error } = await sb.from('participations').insert(rows);
+          if(error){ showToast(errMsg(error),'error'); ok=false; }
+        }
+        saveBtn.disabled=false; saveBtn.textContent='Save participations';
+        if(!ok) return;
+        showToast('Participations updated','success');
+        closeModal();
+        await renderParticipations();
+      };
+    }
+  });
+}
+function confirmDeletePart(id){
+  openModal({
+    title:'Remove this participation?',
+    bodyHtml:`<p>The student will no longer be registered for this game.</p>`,
+    footHtml:`<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-danger" id="confirmBtn">Remove</button>`,
+    onMount:()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      document.getElementById('confirmBtn').onclick = async ()=>{
+        const { error } = await sb.from('participations').delete().eq('id', id);
+        if(error){ showToast(errMsg(error),'error'); return; }
+        showToast('Removed','success');
+        closeModal(); await renderParticipations();
+      };
+    }
+  });
+}
+
+function renderSettings(){
+  if(state.settings){
+    document.getElementById('setMaxTeam').value = state.settings.max_team_games;
+    document.getElementById('setMaxIndiv').value = state.settings.max_individual_games;
+    document.getElementById('setMaxGrouped').value = state.settings.max_grouped_games;
+  }
+}
+document.getElementById('saveSettingsBtn').onclick = async ()=>{
+  const payload = {
+    max_team_games: Number(document.getElementById('setMaxTeam').value)||0,
+    max_individual_games: Number(document.getElementById('setMaxIndiv').value)||0,
+    max_grouped_games: Number(document.getElementById('setMaxGrouped').value)||0,
+  };
+  const btn = document.getElementById('saveSettingsBtn'); btn.disabled=true; btn.textContent='Saving…';
+  const { error } = await sb.from('app_settings').update(payload).eq('id', true);
+  btn.disabled=false; btn.textContent='Save limits';
+  if(error){ showToast(errMsg(error),'error'); return; }
+  const { data } = await sb.from('app_settings').select('*').eq('id',true).maybeSingle();
+  state.settings = data;
+  showToast('Limits updated','success');
+};
+
+function renderAccess(){
+  const roleSel = document.getElementById('grantRole');
+  const houseWrap = document.getElementById('grantHouseWrap');
+  const houseSel = document.getElementById('grantHouse');
+  houseSel.innerHTML = HOUSE_NAMES.map(h=>`<option value="${h}">${h}</option>`).join('');
+  function syncHouseVisibility(){ houseWrap.style.display = roleSel.value==='housemaster' ? '' : 'none'; }
+  roleSel.onchange = syncHouseVisibility; syncHouseVisibility();
+
+  const adminsBody = document.getElementById('adminsBody');
+  adminsBody.innerHTML = state.admins.length ? state.admins.map(a=>`
+    <tr><td>${esc(a.name)}</td><td class="cell-sub">${esc(a.user_id)}</td>
+    <td class="actions"><button class="icon-btn" data-rm-admin="${a.user_id}">${icon('trash')}</button></td></tr>`).join('')
+    : `<tr><td colspan="3"><div class="empty-state">${icon('empty')}<div class="t">No admins yet</div></div></td></tr>`;
+  adminsBody.querySelectorAll('[data-rm-admin]').forEach(b=>b.onclick=()=>confirmRevoke('admins', b.getAttribute('data-rm-admin')));
+
+  const hmBody = document.getElementById('housemastersBody');
+  hmBody.innerHTML = state.housemasters.length ? state.housemasters.map(h=>`
+    <tr><td>${esc(h.name)}</td><td><span class="pill ${housePillClass(h.house)}">${esc(h.house)}</span></td>
+    <td class="actions"><button class="icon-btn" data-rm-hm="${h.user_id}">${icon('trash')}</button></td></tr>`).join('')
+    : `<tr><td colspan="3"><div class="empty-state">${icon('empty')}<div class="t">No housemasters yet</div></div></td></tr>`;
+  hmBody.querySelectorAll('[data-rm-hm]').forEach(b=>b.onclick=()=>confirmRevoke('housemasters', b.getAttribute('data-rm-hm')));
+}
+function confirmRevoke(table, userId){
+  const isLastAdmin = table==='admins' && state.admins.length<=1;
+  openModal({
+    title:'Revoke access?',
+    bodyHtml:`<p>${isLastAdmin?'<b>This is the only admin account.</b> Removing it may lock everyone out of administration. ':''}This person will immediately lose ${table==='admins'?'admin':'housemaster'} access.</p>`,
+    footHtml:`<button class="btn btn-ghost" id="cancelBtn">Cancel</button><button class="btn btn-danger" id="confirmBtn">Revoke</button>`,
+    onMount:()=>{
+      document.getElementById('cancelBtn').onclick = closeModal;
+      document.getElementById('confirmBtn').onclick = async ()=>{
+        const { error } = await sb.from(table).delete().eq('user_id', userId);
+        if(error){ showToast(errMsg(error),'error'); return; }
+        showToast('Access revoked','success');
+        closeModal();
+        const { data } = await sb.from(table).select('*').order(table==='admins'?'name':'house');
+        state[table] = data || [];
+        renderAccess();
+      };
+    }
+  });
+}
+document.getElementById('grantBtn').onclick = async ()=>{
+  const uid = document.getElementById('grantUid').value.trim();
+  const name = document.getElementById('grantName').value.trim();
+  const role = document.getElementById('grantRole').value;
+  const house = document.getElementById('grantHouse').value;
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if(!uuidRe.test(uid)){ showToast('That does not look like a valid User ID (UUID)','error'); return; }
+  if(!name){ showToast('Name is required','error'); return; }
+  const btn = document.getElementById('grantBtn'); btn.disabled=true; btn.textContent='Granting…';
+  const payload = role==='admin' ? { user_id:uid, name } : { user_id:uid, name, house };
+  const { error } = await sb.from(role==='admin'?'admins':'housemasters').insert(payload);
+  btn.disabled=false; btn.textContent='Grant access';
+  if(error){ showToast(errMsg(error),'error'); return; }
+  showToast('Access granted','success');
+  document.getElementById('grantUid').value=''; document.getElementById('grantName').value='';
+  const table = role==='admin'?'admins':'housemasters';
+  const { data } = await sb.from(table).select('*').order(table==='admins'?'name':'house');
+  state[table] = data || [];
+  renderAccess();
+};
+
+boot();
+</script>
+</body>
+</html>
