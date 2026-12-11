@@ -204,6 +204,7 @@ svg{display:block;}
 .nav-item svg{width:18px;height:18px;flex:none;}
 .nav-item:hover{background:var(--surface-2);color:var(--text);}
 .nav-item.active{background:var(--accent-soft);color:var(--accent-dim);border-color:transparent;}
+.nav-item{text-decoration:none;}
 :root[data-theme="dark"] .nav-item.active, :root:not([data-theme="light"]) .nav-item.active{color:var(--accent);}
 .sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border);}
 .me-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;}
@@ -474,6 +475,20 @@ td.actions{display:flex;gap:6px;justify-content:flex-end;}
       <div class="nav-group-label" id="adminGroupLabel">Administration</div>
       <div class="nav-item" data-tab="settings"></div>
       <div class="nav-item" data-tab="access"></div>
+
+      <div class="nav-group-label">Lists</div>
+      <a class="nav-item" href="student-wise-filtered-lists.html" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Student-wise Lists</span>
+      </a>
+      <a class="nav-item" href="game-wise-qr-lists.html" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Game-wise Lists</span>
+      </a>
+      <a class="nav-item" href="print-optimized-game-wise-lists.html" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Print-optimized Participation Lists</span>
+      </a>
 
       <div class="sidebar-foot">
         <div class="me-card">
@@ -923,12 +938,32 @@ async function boot(){
     showScreen('norole');
     return;
   }
+  appBooted = true;
+  bootedUserId = state.userId;
   showScreen('app');
   await initAppShell();
 }
 
-sb.auth.onAuthStateChange((_event, session)=>{
+let appBooted = false;
+let bootedUserId = null;
+
+sb.auth.onAuthStateChange((event, session)=>{
   state.session = session;
+
+  // Supabase re-fires these on tab focus/visibility change even when
+  // nothing about the session actually changed. If we've already booted
+  // for this same user, skip the re-render entirely.
+  if(event === 'TOKEN_REFRESHED'){
+    return; // token renewed silently; no UI impact needed
+  }
+  if(event === 'SIGNED_OUT'){
+    appBooted = false; bootedUserId = null;
+    boot();
+    return;
+  }
+  if((event === 'INITIAL_SESSION' || event === 'SIGNED_IN') && appBooted && session && session.user.id === bootedUserId){
+    return; // same user, already rendered — ignore the spurious re-fire
+  }
   boot();
 });
 
